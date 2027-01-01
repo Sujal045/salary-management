@@ -31,3 +31,12 @@
 - **Cost:** HR must type `50000.50`, without a thousands separator. `50,000` is refused, because in some countries the
   comma marks the decimals.
 - **Change it when:** we need to split or multiply amounts, where a library would handle the rounding.
+
+## CI starts each deploy
+
+- **Alternative:** Render's own "deploy after CI passes" setting, which needs no secret. We used it first. When one commit
+  passes, it deploys the newest commit on the branch, and three times that was a failing test.
+- **Why:** we push failing tests on purpose. CI gives Render the exact commit that passed, so a failing one can't go live.
+- **Cost:** the repository needs one secret, the deploy address. If two commits pass at almost the same time, the older one
+  could be deployed last. The next passing commit corrects that.
+- **Change it when:** failing tests are no longer pushed to the main branch.

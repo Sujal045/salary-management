@@ -43,3 +43,11 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **AI gave:** a joining date check that also ran on impossible dates, so 30 February was reported twice
 > - **I decided:** Validate the date format and validity first, and run business-rule checks only if the date is valid, avoiding redundant error messages.
 > - **Checked by:** the test for reporting every mistake failed; it passes now that an impossible date stops further checks
+
+> **Failing commits reached the live app**
+> - **Asked:** only commits that pass CI go live
+> - **AI gave:** Render's "after CI passes" setting, and a first check with one failing commit that seemed to prove it.
+>   When CI passes for one commit, Render deploys the newest commit on the branch. Three times that was a failing test,
+>   pushed while the previous commit was still being checked
+> - **I decided:** Deploy only the exact commit that passed CI, rather than the latest commit on the branch, to prevent unverified code from reaching production.
+> - **Checked by:** comparing the times of the CI results and the deploys on GitHub

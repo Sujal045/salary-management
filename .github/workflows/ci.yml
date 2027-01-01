@@ -17,3 +17,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Names the exact commit that passed. Without "ref", Render takes the newest commit on the branch.
+      - run: curl --fail --silent --show-error "$DEPLOY_HOOK_URL&ref=$GITHUB_SHA"
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}

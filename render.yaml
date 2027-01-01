@@ -8,5 +8,5 @@ services:
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    # We push failing tests on purpose. Only a commit that passes CI goes live.
-    autoDeployTrigger: checksPass
+    # CI starts each deploy, so that only the exact commit that passed goes live. See .github/workflows/ci.yml.
+    autoDeployTrigger: 'off'
