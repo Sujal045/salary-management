@@ -11,7 +11,9 @@ import {
   updateEmployee,
   type Database,
 } from './employee-repository.ts'
-import { findCurrentSalary, listSalaries } from './salary-repository.ts'
+import { nextSalaryAfter } from './next-salary.ts'
+import { checkSalaryChange } from './salary-change.ts'
+import { addSalary, findCurrentSalary, listCountingSalaries, listSalaries } from './salary-repository.ts'
 
 const pageSize = 25
 
@@ -77,6 +79,21 @@ export async function changeDetails(
     await updateEmployee(db, employee.id, checked.value)
     return { id: employee.id }
   })
+}
+
+/** Adds a salary entry. Gives the next salary that still applies after it, such as a raise planned for later. */
+export async function changeSalary(db: Database, id: string, input: unknown, today: string) {
+  const employee = await loadEmployee(db, id, today)
+  if (!employee) return undefined
+
+  const currency = countries[employee.country]
+  const checked = checkSalaryChange(input, { currency, joinedOn: employee.joinedOn })
+  if (!checked.ok) return checked
+
+  const change = checked.value
+  await addSalary(db, { ...change, currency, employeeId: employee.id })
+  const nextSalary = nextSalaryAfter(change.effectiveDate, await listCountingSalaries(db, employee.id))
+  return { ok: true as const, value: { nextSalary: nextSalary ?? null } }
 }
 
 /** When there are mistakes already, looks up the email too, so that HR sees every mistake at once. */

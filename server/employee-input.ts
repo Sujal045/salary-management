@@ -1,18 +1,9 @@
 import { z } from 'zod'
 import { countries, departments, jobTitles } from '../shared/lists.ts'
-import { checkInput } from './check-input.ts'
+import { checkInput, line } from './check-input.ts'
 import { amountSchema } from './salary-change.ts'
 
 const wrongPage = 'Enter a page number from 1.'
-
-/** One line of text. PostgreSQL can't store some control characters, so none are allowed. */
-function line(messageWhenMissing: string) {
-  return z
-    .string(messageWhenMissing)
-    .trim()
-    .max(200, 'Keep this to 200 characters or fewer.')
-    .regex(/^\P{Cc}*$/u, 'Use normal characters only.')
-}
 
 const wrongEmail = 'Enter an email address, such as name@example.com.'
 export const email = line(wrongEmail).pipe(z.email(wrongEmail))

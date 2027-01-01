@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { parseAmount } from '../shared/money.ts'
-import { checkInput } from './check-input.ts'
+import { checkInput, line } from './check-input.ts'
 
 // Dates are text such as "2026-04-01", so comparing them as text puts them in the right order.
 type Employee = { currency: string; joinedOn: string }
@@ -34,11 +34,7 @@ function salaryChangeSchema(employee: Employee) {
         (date) => date >= employee.joinedOn,
         `This employee joined on ${employee.joinedOn}. Enter that date or a later one.`,
       ),
-    reason: z
-      .string('Enter a reason.')
-      .trim()
-      .min(1, 'Enter a reason.')
-      .max(200, 'Keep the reason to 200 characters or fewer.'),
+    reason: line('Enter a reason.').min(1, 'Enter a reason.'),
   })
 }
 

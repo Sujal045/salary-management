@@ -22,6 +22,19 @@ export async function findCurrentSalary(db: Database, employeeId: number, today:
   return rows.at(0)
 }
 
+/** The entries that count for one employee: none that is cancelled, and only the latest one for each date. */
+export function listCountingSalaries(db: Database, employeeId: number) {
+  return db
+    .selectDistinctOn([salaries.effectiveDate])
+    .from(salaries)
+    .where(and(eq(salaries.employeeId, employeeId), eq(salaries.cancelled, false)))
+    .orderBy(salaries.effectiveDate, desc(salaries.id))
+}
+
+export async function addSalary(db: Database, salary: typeof salaries.$inferInsert) {
+  await db.insert(salaries).values(salary)
+}
+
 /** Every entry of one employee, the newest first. Corrected and cancelled entries are included. */
 export function listSalaries(db: Database, employeeId: number) {
   return db

@@ -52,7 +52,7 @@ test('a reason can have up to 200 characters', () => {
   expect(checkSalaryChange({ ...goodChange, reason: longest }, employee)).toMatchObject({ ok: true })
   expect(checkSalaryChange({ ...goodChange, reason: longest + 'a' }, employee)).toEqual({
     ok: false,
-    problems: [{ field: 'reason', message: 'Keep the reason to 200 characters or fewer.' }],
+    problems: [{ field: 'reason', message: 'Keep this to 200 characters or fewer.' }],
   })
 })
 
