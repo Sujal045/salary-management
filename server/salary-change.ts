@@ -25,7 +25,13 @@ function salaryChangeSchema(employee: Employee) {
           .positive('Enter a salary above zero.')
           .max(highestAmount, 'This salary is too high. Check for extra zeros.'),
       ),
-    effectiveDate: z.iso.date('Enter the date the salary starts, such as 2026-04-01.'),
+    effectiveDate: z.iso
+      // abort: an impossible date gets this message only, and is not also compared with the joining date.
+      .date({ error: 'Enter the date the salary starts, such as 2026-04-01.', abort: true })
+      .refine(
+        (date) => date >= employee.joinedOn,
+        `This employee joined on ${employee.joinedOn}. Enter that date or a later one.`,
+      ),
     reason: z
       .string('Enter a reason.')
       .trim()
