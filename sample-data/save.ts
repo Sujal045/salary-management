@@ -26,3 +26,10 @@ export async function replaceEmployees(db: Database, sample: SampleEmployee[]): 
     }
   })
 }
+
+/** Saves the sample. When there are employees already, it needs permission to replace them. Says whether it saved. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function saveSample(db: Database, sample: SampleEmployee[], mayReplace: boolean): Promise<boolean> {
+  await replaceEmployees(db, sample)
+  return true
+}

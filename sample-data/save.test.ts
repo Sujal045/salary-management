@@ -4,7 +4,7 @@ import { findCurrentSalary } from '../server/salary-repository.ts'
 import { employees, salaries } from '../server/schema.ts'
 import { createTestDatabase, type TestDatabase } from '../test/database.ts'
 import { generateEmployees } from './generate.ts'
-import { replaceEmployees } from './save.ts'
+import { replaceEmployees, saveSample } from './save.ts'
 
 const sample = generateEmployees().slice(0, 50)
 let db: TestDatabase
@@ -39,4 +39,17 @@ test('everyone gets their own salaries', async () => {
     const last = person.salaries.at(-1)
     expect(await findCurrentSalary(db, index + 1, '2027-12-31')).toMatchObject(last!)
   }
+})
+
+test('existing employees are only replaced with permission', async () => {
+  const names = async () => (await db.select({ name: employees.name }).from(employees)).map(({ name }) => name)
+
+  expect(await saveSample(db, sample, false)).toBe(true) // the database was empty
+  await db.update(employees).set({ name: 'A real person' })
+
+  expect(await saveSample(db, sample, false)).toBe(false)
+  expect(await names()).toContain('A real person')
+
+  expect(await saveSample(db, sample, true)).toBe(true)
+  expect(await names()).not.toContain('A real person')
 })
