@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseAmount } from './money.ts'
+import { formatMoney, parseAmount } from './money.ts'
 
 test.each([
   ['50000', 'USD', 5_000_000],
@@ -21,4 +21,14 @@ test.each([
   ['', 'USD'],
 ])('"%s" %s is refused, not rounded or guessed', (text, currency) => {
   expect(parseAmount(text, currency)).toBeNull()
+})
+
+// \u00a0 is a space that keeps the currency and the number on one line.
+test.each([
+  [5_000_050, 'USD', 'USD\u00a050,000.50'],
+  [5, 'USD', 'USD\u00a00.05'],
+  [5_000_000, 'JPY', 'JPY\u00a05,000,000'],
+  [12_000_125, 'KWD', 'KWD\u00a012,000.125'],
+])('%i in the smallest unit of %s is shown as %s', (amount, currency, expected) => {
+  expect(formatMoney(amount, currency)).toBe(expected)
 })

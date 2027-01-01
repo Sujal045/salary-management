@@ -18,3 +18,9 @@ export function parseAmount(text: string, currency: string): number | null {
 
   return Number(whole + fraction.padEnd(decimals, '0'))
 }
+
+/** Shows an amount with its currency code, such as "USD 50,000.50". */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function formatMoney(amount: number, currency: string): string {
+  return ''
+}
