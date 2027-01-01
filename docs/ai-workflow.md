@@ -35,3 +35,11 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **AI gave:** an error handler that treated every error as unexpected, so the address `/%zz` gave a 500
 > - **I decided:** Malformed URLs and invalid client inputs should return a 400 Bad Request, while 500 errors should be reserved for unexpected server-side failures.
 > - **Checked by:** opening the address on the running server; then a failing test, and the fix that made it pass
+
+## Domain rules
+
+> **An impossible date got two messages**
+> - **Asked:** every mistake reported together, each with its field
+> - **AI gave:** a joining date check that also ran on impossible dates, so 30 February was reported twice
+> - **I decided:** Validate the date format and validity first, and run business-rule checks only if the date is valid, avoiding redundant error messages.
+> - **Checked by:** the test for reporting every mistake failed; it passes now that an impossible date stops further checks
