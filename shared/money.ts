@@ -20,7 +20,8 @@ export function parseAmount(text: string, currency: string): number | null {
 }
 
 /** Shows an amount with its currency code, such as "USD 50,000.50". */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function formatMoney(amount: number, currency: string): string {
-  return ''
+  const format = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'code' })
+  // "5000050E-2" means 50000.50. Passing it as text keeps the amount exact.
+  return format.format(`${amount}E-${decimalsOf(currency)}` as `${number}`)
 }
