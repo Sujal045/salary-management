@@ -56,3 +56,10 @@
 - **Cost:** it has a single connection, so two people saving at the same moment can't be tested. Its PostgreSQL version
   must match the live one: version 0.5 is PostgreSQL 18.
 - **Change it when:** we rely on locks or on something PGlite does not support.
+
+## The sample data is made for one fixed date
+
+- **Alternative:** make it for the day the command runs, so that planned raises are always in the future.
+- **Why:** the 10,000 employees are the same on every run, so figures and screenshots can be compared.
+- **Cost:** it is made for 1 January 2027. The raises planned for April 2027 take effect as time passes.
+- **Change it when:** the demo has to show planned raises after April 2027. The date is in `sample-data/generate.ts`.

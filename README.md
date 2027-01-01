@@ -43,6 +43,15 @@ Then create the tables. Running it again is safe: it applies only what is missin
 npm run migrate
 ```
 
+Fill it with 10,000 made-up employees, the same ones every time:
+
+```bash
+npm run seed
+```
+
+If the database already has employees, the command stops and changes nothing. To **delete them all** and restore the
+sample data, run `npm run seed -- --replace`. Check the address in `.env` first.
+
 After a change in `server/schema.ts`, `npm run generate:migration` writes the next migration file.
 
 ## Check it

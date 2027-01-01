@@ -14,7 +14,8 @@
     "dev:server": "node --watch server/index.ts",
     "dev:web": "vite",
     "generate:migration": "drizzle-kit generate",
-    "migrate": "node --env-file-if-exists=.env server/migrate.ts"
+    "migrate": "node --env-file-if-exists=.env server/migrate.ts",
+    "seed": "node --env-file-if-exists=.env sample-data/seed.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
