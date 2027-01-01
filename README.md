@@ -29,6 +29,22 @@ npm run dev:server
 npm run dev:web
 ```
 
+## Set up the database
+
+Put the address of a PostgreSQL 18 database in a file named `.env`. Git ignores this file.
+
+```
+DATABASE_URL=postgres://...
+```
+
+Then create the tables. Running it again is safe: it applies only what is missing.
+
+```bash
+npm run migrate
+```
+
+After a change in `server/schema.ts`, `npm run generate:migration` writes the next migration file.
+
 ## Check it
 
 ```bash
