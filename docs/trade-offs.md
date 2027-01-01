@@ -40,3 +40,19 @@
 - **Cost:** the repository needs one secret, the deploy address. If two commits pass at almost the same time, the older one
   could be deployed last. The next passing commit corrects that.
 - **Change it when:** failing tests are no longer pushed to the main branch.
+
+## One query decides the current salary
+
+- **Alternative:** a rule in TypeScript for the employee page, and the same rule again in SQL for the insights.
+- **Why:** the insights are calculated in SQL, so the rule has to exist there. With one copy, the page and the figures
+  always agree. It is `currentSalaries` in `server/salary-repository.ts`.
+- **Cost:** its tests need a database, so they are slower than plain ones.
+- **Change it when:** the query becomes too slow for 10,000 employees. We measure that in the last phase.
+
+## Tests run on PGlite, a PostgreSQL inside the test
+
+- **Alternatives:** replace the database with a fake, or run a PostgreSQL server for the tests.
+- **Why:** the tests run the real migrations and queries, and need nothing installed.
+- **Cost:** it has a single connection, so two people saving at the same moment can't be tested. Its PostgreSQL version
+  must match the live one: version 0.5 is PostgreSQL 18.
+- **Change it when:** we rely on locks or on something PGlite does not support.
