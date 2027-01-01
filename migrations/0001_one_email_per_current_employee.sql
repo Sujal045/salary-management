@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "one_current_employee_per_email" ON "employees" USING btree (lower("email")) WHERE "employees"."leaving_date" is null;

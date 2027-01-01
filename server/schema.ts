@@ -1,17 +1,26 @@
 import { sql } from 'drizzle-orm'
-import { bigint, boolean, check, date, index, integer, pgTable, text } from 'drizzle-orm/pg-core'
+import { bigint, boolean, check, date, index, integer, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core'
 
-export const employees = pgTable('employees', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  name: text().notNull(),
-  email: text().notNull(),
-  country: text().notNull(),
-  department: text().notNull(),
-  jobTitle: text('job_title').notNull(),
-  joinedOn: date('joined_on').notNull(),
-  // The last day at work. Empty while nobody has recorded that the person is leaving.
-  leavingDate: date('leaving_date'),
-})
+export const employees = pgTable(
+  'employees',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    name: text().notNull(),
+    email: text().notNull(),
+    country: text().notNull(),
+    department: text().notNull(),
+    jobTitle: text('job_title').notNull(),
+    joinedOn: date('joined_on').notNull(),
+    // The last day at work. Empty while nobody has recorded that the person is leaving.
+    leavingDate: date('leaving_date'),
+  },
+  (table) => [
+    // Only for people without a leaving date, so someone who moves country can keep their email on the new record.
+    uniqueIndex('one_current_employee_per_email')
+      .on(sql`lower(${table.email})`)
+      .where(sql`${table.leavingDate} is null`),
+  ],
+)
 
 // A salary is never changed or deleted. A raise, a correction or a planned change is a new row.
 export const salaries = pgTable(
