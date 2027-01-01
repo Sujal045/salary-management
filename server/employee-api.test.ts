@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { createTestDatabase, type TestDatabase } from '../test/database.ts'
 import { addPerson } from '../test/people.ts'
 import { createApp } from './app.ts'
-import { salaries } from './schema.ts'
+import { employees, salaries } from './schema.ts'
 
 let db: TestDatabase
 
@@ -46,4 +46,69 @@ test.each(['999', 'abc', '99999999999'])('there is no employee "%s"', async (id)
 
   expect(status).toBe(404)
   expect(body).toEqual({ message: 'This employee does not exist.' })
+})
+
+const newPerson = {
+  name: 'Ben Hall',
+  email: 'ben.hall@example.com',
+  country: 'Japan',
+  department: 'Sales',
+  jobTitle: 'Sales Manager',
+  joinedOn: '2026-08-01',
+  amount: '7000000',
+}
+
+test('an employee is added with a salary that starts on their joining date', async () => {
+  const added = await api().post('/api/employees').send(newPerson)
+  const { amount, ...details } = newPerson
+
+  expect(added.status).toBe(201)
+  const { body } = await api().get(`/api/employees/${added.body.id}`)
+  expect(body).toMatchObject({ ...details, leavingDate: null })
+  expect(body.salaries).toMatchObject([
+    { amount: Number(amount), currency: 'JPY', effectiveDate: '2026-08-01', reason: 'Starting salary' },
+  ])
+})
+
+test('every mistake in a new employee is reported at once, each with its field', async () => {
+  const mistakes = {
+    name: ' ',
+    email: 'ben.hall',
+    country: 'constructor', // a word that exists on every JavaScript object
+    department: 'Magic',
+    jobTitle: 'Wizard',
+    joinedOn: '2026-02-30',
+    amount: 'a lot',
+  }
+
+  const { status, body } = await api().post('/api/employees').send(mistakes)
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([
+    { field: 'name', message: 'Enter a name.' },
+    { field: 'email', message: 'Enter an email address, such as name@example.com.' },
+    { field: 'country', message: 'Choose a country from the list.' },
+    { field: 'department', message: 'Choose a department from the list.' },
+    { field: 'jobTitle', message: 'Choose a job title from the list.' },
+    { field: 'joinedOn', message: 'Enter a real date, such as 2026-04-01.' },
+    { field: 'amount', message: 'Enter the salary as a plain number, such as 50000.' },
+  ])
+  expect(await db.$count(employees)).toBe(0)
+})
+
+test('the salary must fit the currency of the chosen country', async () => {
+  const { body } = await api()
+    .post('/api/employees')
+    .send({ ...newPerson, amount: '7000000.50' }) // yen has no decimals
+
+  expect(body.problems).toEqual([
+    { field: 'amount', message: 'Enter the salary in JPY as a plain number, such as 50000.' },
+  ])
+})
+
+test('an empty request reports every field', async () => {
+  const { status, body } = await api().post('/api/employees')
+
+  expect(status).toBe(400)
+  expect(body.problems.map((problem: { field: string }) => problem.field)).toEqual(Object.keys(newPerson))
 })
