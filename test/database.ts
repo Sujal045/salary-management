@@ -13,3 +13,10 @@ export type TestDatabase = ReturnType<typeof createEmptyDatabase>
 export async function applyMigrations(db: TestDatabase) {
   await migrate(db, { migrationsFolder: 'migrations' })
 }
+
+/** A database with the tables, ready for a test. */
+export async function createTestDatabase() {
+  const db = createEmptyDatabase()
+  await applyMigrations(db)
+  return db
+}
