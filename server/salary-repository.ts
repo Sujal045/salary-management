@@ -1,4 +1,4 @@
-import { desc, eq, lte } from 'drizzle-orm'
+import { and, desc, eq, lte } from 'drizzle-orm'
 import type { Database } from './employee-repository.ts'
 import { salaries } from './schema.ts'
 
@@ -10,7 +10,7 @@ function currentSalaries(db: Database, today: string) {
   return db
     .selectDistinctOn([salaries.employeeId])
     .from(salaries)
-    .where(lte(salaries.effectiveDate, today))
+    .where(and(eq(salaries.cancelled, false), lte(salaries.effectiveDate, today)))
     // Two entries can have the same date. The higher id was entered later, as a correction.
     .orderBy(salaries.employeeId, desc(salaries.effectiveDate), desc(salaries.id))
     .as('current_salaries')
