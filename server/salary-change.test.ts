@@ -21,7 +21,7 @@ test.each([
 ])('a salary of %s is accepted and becomes %i cents', (amount, cents) => {
   const checked = checkSalaryChange({ ...goodChange, amount }, employee)
 
-  expect(checked).toMatchObject({ ok: true, change: { amount: cents } })
+  expect(checked).toMatchObject({ ok: true, value: { amount: cents } })
 })
 
 test('every mistake is reported together, each with its field', () => {
