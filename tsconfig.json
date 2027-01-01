@@ -1,0 +1,16 @@
+{
+  // Node runs the .ts files directly, so TypeScript only checks them and never writes output.
+  // The last three options keep the code to what Node can run without a build step.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["server"]
+}
