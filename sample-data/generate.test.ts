@@ -71,3 +71,30 @@ test('a few people are paid far from the median, and a few groups are too small 
   expect(farFromMedian.length).toBeLessThan(500)
   expect(groups.some((group) => group.length > 0 && group.length < 5)).toBe(true)
 })
+
+test('the sample covers a whole working life', () => {
+  const people = (matches: (person: SampleEmployee) => boolean) => sample.filter(matches).length
+  const dates = ({ salaries }: SampleEmployee) => salaries.map((salary) => salary.effectiveDate)
+  const leavingDate = ({ employee }: SampleEmployee) => employee.leavingDate ?? '9999-12-31'
+
+  const hadARaise = people((person) => new Set(dates(person).filter((date) => date <= sampleToday)).size > 1)
+  const hasAPlannedRaise = people((person) => dates(person).some((date) => date > sampleToday))
+  const hadAMistakeCorrected = people((person) => new Set(dates(person)).size < person.salaries.length)
+  const hasLeft = people((person) => leavingDate(person) < sampleToday)
+  const isLeavingSoon = people((person) => leavingDate(person) >= sampleToday && leavingDate(person) < '2028')
+
+  expect(hadARaise).toBeGreaterThan(1000)
+  expect(hasAPlannedRaise).toBeGreaterThan(100)
+  expect(hadAMistakeCorrected).toBeGreaterThan(10)
+  expect(hasLeft).toBeGreaterThan(100)
+  expect(isLeavingSoon).toBeGreaterThan(10)
+})
+
+test('nobody leaves before they joined, or gets a raise after they left', () => {
+  const impossible = sample.filter(({ employee, salaries }) => {
+    const { joinedOn, leavingDate } = employee
+    return leavingDate && (leavingDate < joinedOn || salaries.some((salary) => salary.effectiveDate > leavingDate))
+  })
+
+  expect(impossible).toEqual([])
+})
