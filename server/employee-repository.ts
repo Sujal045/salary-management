@@ -8,7 +8,11 @@ type NewEmployee = typeof employees.$inferInsert
 type NewSalary = Omit<typeof salaries.$inferInsert, 'employeeId'>
 
 /** Saves an employee with their starting salary, and gives the new employee's id. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function addEmployee(db: Database, employee: NewEmployee, startingSalary: NewSalary): Promise<number> {
-  return 0
+export function addEmployee(db: Database, employee: NewEmployee, startingSalary: NewSalary): Promise<number> {
+  // In a transaction, a failure in the second insert also undoes the first.
+  return db.transaction(async (tx) => {
+    const [{ id }] = await tx.insert(employees).values(employee).returning({ id: employees.id })
+    await tx.insert(salaries).values({ ...startingSalary, employeeId: id })
+    return id
+  })
 }
