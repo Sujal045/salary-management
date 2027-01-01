@@ -25,9 +25,14 @@ export function generateEmployees(): SampleEmployee[] {
   return Array.from({ length: 10_000 }, (_, index) => {
     const firstName = pick(firstNames)
     const lastName = pick(lastNames)
-    const { country } = pickByShare(countryShares)
-    const { jobTitle, department } = pickByShare(jobs)
+    const { country, localPay } = pickByShare(countryShares)
+    const { jobTitle, department, usualPay } = pickByShare(jobs)
     const currency = countries[country]
+
+    // Most people are paid within 15% of what is usual. One in a hundred is paid far less or far more.
+    const nearUsual = 0.85 + random() * 0.3
+    const factor = random() < 0.01 ? pick([0.5, 1.6]) : nearUsual
+    const pay = usualPay * localPay * factor
 
     return {
       employee: {
@@ -41,7 +46,7 @@ export function generateEmployees(): SampleEmployee[] {
       },
       salaries: [
         {
-          amount: parseAmount('50000', currency)!,
+          amount: toAmount(pay, currency),
           currency,
           effectiveDate: '2026-01-01',
           reason: 'Starting salary',
@@ -49,4 +54,9 @@ export function generateEmployees(): SampleEmployee[] {
       ],
     }
   })
+}
+
+/** Rounds made-up pay to whole hundreds, and reads it the same way as an amount typed by HR. */
+function toAmount(pay: number, currency: string) {
+  return parseAmount(String(Math.round(pay / 100) * 100), currency)!
 }
