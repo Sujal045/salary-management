@@ -238,3 +238,23 @@ test('the salary of an unknown employee cannot be changed', async () => {
   expect(status).toBe(404)
   expect(body).toEqual({ message: 'This employee does not exist.' })
 })
+
+test('a request that cannot be read is the sender’s mistake', async () => {
+  const send = (body: string) => api().post('/api/employees').type('json').send(body)
+
+  const notJson = await send('{"name": ')
+  const tooLarge = await send(JSON.stringify({ name: 'a'.repeat(200_000) }))
+
+  expect(notJson.status).toBe(400)
+  expect(tooLarge.status).toBe(413)
+  expect(tooLarge.body).toEqual({ message: 'The request is not valid.' })
+})
+
+test('a joining date that the database cannot store is refused like any other mistake', async () => {
+  const { status, body } = await api()
+    .post('/api/employees')
+    .send({ ...newPerson, joinedOn: '0000-01-01' })
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([{ field: 'joinedOn', message: 'Enter a date from 1950 onwards.' }])
+})
