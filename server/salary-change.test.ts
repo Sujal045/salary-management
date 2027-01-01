@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { checkSalaryChange } from './salary-change.ts'
 
-const employee = { currency: 'USD' }
+const employee = { currency: 'USD', joinedOn: '2024-03-01' }
 const goodChange = { amount: '60000', effectiveDate: '2024-06-01', reason: 'Yearly raise' }
 
 test.each([
@@ -53,5 +53,16 @@ test('a reason can have up to 200 characters', () => {
   expect(checkSalaryChange({ ...goodChange, reason: longest + 'a' }, employee)).toEqual({
     ok: false,
     problems: [{ field: 'reason', message: 'Keep the reason to 200 characters or fewer.' }],
+  })
+})
+
+test('a change can be backdated to the joining date, but not before it', () => {
+  const onJoiningDate = checkSalaryChange({ ...goodChange, effectiveDate: '2024-03-01' }, employee)
+  const dayBefore = checkSalaryChange({ ...goodChange, effectiveDate: '2024-02-29' }, employee)
+
+  expect(onJoiningDate).toMatchObject({ ok: true })
+  expect(dayBefore).toEqual({
+    ok: false,
+    problems: [{ field: 'effectiveDate', message: 'This employee joined on 2024-03-01. Enter that date or a later one.' }],
   })
 })

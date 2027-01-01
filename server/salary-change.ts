@@ -3,7 +3,8 @@ import { parseAmount } from '../shared/money.ts'
 
 export type Problem = { field: string; message: string }
 
-type Employee = { currency: string }
+// Dates are text such as "2026-04-01", so comparing them as text puts them in the right order.
+type Employee = { currency: string; joinedOn: string }
 type SalaryChange = { amount: number; effectiveDate: string; reason: string }
 type Checked = { ok: true; change: SalaryChange } | { ok: false; problems: Problem[] }
 
