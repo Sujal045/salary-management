@@ -134,3 +134,56 @@ test('when two people add the same email at once, one is saved and the other see
   expect(refused.status).toBe(400)
   expect(refused.body.problems).toEqual([emailInUse])
 })
+
+const changedDetails = {
+  name: 'Asha Rao-Mehta',
+  email: 'asha.mehta@example.com',
+  department: 'People',
+  jobTitle: 'Recruiter',
+  joinedOn: '2025-12-01',
+}
+
+test('the details of an employee can be changed, and the salaries stay as they were', async () => {
+  const id = await addPerson(db)
+  const before = await api().get(`/api/employees/${id}`)
+
+  const { status } = await api().put(`/api/employees/${id}`).send(changedDetails)
+
+  expect(status).toBe(200)
+  const after = await api().get(`/api/employees/${id}`)
+  expect(after.body).toEqual({ ...before.body, ...changedDetails })
+})
+
+test('every mistake in changed details is reported at once, and nothing is saved', async () => {
+  await addPerson(db, { email: 'taken@example.com' })
+  const id = await addPerson(db, { name: 'Asha Rao' })
+  const mistakes = { ...changedDetails, name: '', email: 'taken@example.com', country: 'Japan', joinedOn: '2026-01-02' }
+
+  const { status, body } = await api().put(`/api/employees/${id}`).send(mistakes)
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([
+    { field: 'name', message: 'Enter a name.' },
+    { field: 'joinedOn', message: 'The first salary starts on 2026-01-01. Enter that date or an earlier one.' },
+    { field: 'country', message: 'The country can’t be changed. Record a move as leaving, then add a new employee.' },
+    { field: 'email', message: 'Another employee uses this email.' },
+  ])
+  expect((await api().get(`/api/employees/${id}`)).body.name).toBe('Asha Rao')
+})
+
+test('saving details with their own email and country is not a mistake', async () => {
+  const id = await addPerson(db, { email: 'asha.rao@example.com', country: 'India' })
+
+  const own = { ...changedDetails, email: 'ASHA.RAO@example.com', country: 'India' }
+  expect((await api().put(`/api/employees/${id}`).send(own)).status).toBe(200)
+
+  const withAMistake = await api().put(`/api/employees/${id}`).send({ ...own, name: '' })
+  expect(withAMistake.body.problems).toEqual([{ field: 'name', message: 'Enter a name.' }])
+})
+
+test('the details of an unknown employee cannot be changed', async () => {
+  const { status, body } = await api().put('/api/employees/999').send(changedDetails)
+
+  expect(status).toBe(404)
+  expect(body).toEqual({ message: 'This employee does not exist.' })
+})
