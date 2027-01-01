@@ -1,10 +1,18 @@
 import path from 'node:path'
 import express from 'express'
+import type { Database } from './employee-repository.ts'
 import { handleUnexpectedError } from './errors.ts'
 
 const builtPage = path.join(import.meta.dirname, '../dist')
 
-export function createApp(webFolder = builtPage) {
+type AppOptions = {
+  db: Database
+  // Gives today's date, such as "2026-04-01". Tests pass a fixed date.
+  today: () => string
+  webFolder?: string
+}
+
+export function createApp({ webFolder = builtPage }: AppOptions) {
   const app = express()
 
   app.get('/api/health', (_request, response) => {

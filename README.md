@@ -9,27 +9,13 @@ the first visit can take about a minute. All the data is made up.
 The scope is in [docs/requirements.md](docs/requirements.md), and the main choices are in
 [docs/trade-offs.md](docs/trade-offs.md).
 
-## Run it
+## Set up the database
 
-You need Node 24.
+You need Node 24. Install the packages:
 
 ```bash
 npm install
-npm run build
-npm start
 ```
-
-Open <http://localhost:3000>. One server delivers both the page and the API. To see only that it is running, open
-<http://localhost:3000/api/health>.
-
-While developing, run these in two terminals and open the address that Vite prints. Both restart when a file changes.
-
-```bash
-npm run dev:server
-npm run dev:web
-```
-
-## Set up the database
 
 Put the address of a PostgreSQL 18 database in a file named `.env`. Git ignores this file.
 
@@ -53,6 +39,23 @@ If the database already has employees, the command stops and changes nothing. To
 sample data, run `npm run seed -- --replace`. Check the address in `.env` first.
 
 After a change in `server/schema.ts`, `npm run generate:migration` writes the next migration file.
+
+## Run it
+
+```bash
+npm run build
+npm start
+```
+
+Open <http://localhost:3000>. One server delivers both the page and the API. To see only that it is running, open
+<http://localhost:3000/api/health>.
+
+While developing, run these in two terminals and open the address that Vite prints. Both restart when a file changes.
+
+```bash
+npm run dev:server
+npm run dev:web
+```
 
 ## Check it
 
