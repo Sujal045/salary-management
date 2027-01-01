@@ -18,7 +18,7 @@ test('an unknown API address gives a 404 as JSON', async () => {
 })
 
 test.each(['/', '/employees/42'])('the address %s gives the web page, also after a refresh', async (address) => {
-  const webFolder = path.join(import.meta.dirname, 'test-page')
+  const webFolder = path.join(import.meta.dirname, '../test/page')
 
   const response = await request(createApp(webFolder)).get(address)
 
