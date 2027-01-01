@@ -1,4 +1,4 @@
-import { eq, getTableColumns, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import { currentSalaries } from './salary-repository.ts'
 import { employees, salaries } from './schema.ts'
@@ -19,8 +19,20 @@ export function addEmployee(db: Database, employee: NewEmployee, startingSalary:
   })
 }
 
-/** Part of the employee list, sorted by name, and how many employees there are in total. */
-export async function listEmployees(db: Database, today: string, part: { limit: number; offset: number }) {
+type Filters = { search?: string; country?: string; department?: string; jobTitle?: string }
+type Part = { limit: number; offset: number }
+
+/** Part of the employees that match every filter, sorted by name, and how many match in total. */
+export async function listEmployees(db: Database, today: string, filters: Filters, part: Part) {
+  const { search, country, department, jobTitle } = filters
+  // and() and or() skip a filter that is undefined.
+  const matches = and(
+    search ? or(contains(employees.name, search), contains(employees.email, search)) : undefined,
+    country ? eq(employees.country, country) : undefined,
+    department ? eq(employees.department, department) : undefined,
+    jobTitle ? eq(employees.jobTitle, jobTitle) : undefined,
+  )
+
   const current = currentSalaries(db, today)
   const list = await db
     .select({
@@ -30,9 +42,16 @@ export async function listEmployees(db: Database, today: string, part: { limit: 
     })
     .from(employees)
     .leftJoin(current, eq(current.employeeId, employees.id))
+    .where(matches)
     .orderBy(employees.name, employees.id)
     .limit(part.limit)
     .offset(part.offset)
 
-  return { employees: list, total: await db.$count(employees) }
+  return { employees: list, total: await db.$count(employees, matches) }
+}
+
+/** Finds text anywhere in a column, whatever the capital letters. */
+function contains(column: typeof employees.name | typeof employees.email, text: string) {
+  // In SQL, % and _ mean "anything". The backslash makes them normal characters again.
+  return ilike(column, `%${text.replace(/[\\%_]/g, '\\$&')}%`)
 }
