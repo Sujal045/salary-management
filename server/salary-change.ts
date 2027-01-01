@@ -1,11 +1,37 @@
+import { z } from 'zod'
+import { parseAmount } from '../shared/money.ts'
+
 export type Problem = { field: string; message: string }
 
 type Employee = { currency: string }
 type SalaryChange = { amount: number }
 type Checked = { ok: true; change: SalaryChange } | { ok: false; problems: Problem[] }
 
+// In minor units: 10 billion dollars, or 1 trillion yen. It only stops nonsense, because one limit has to fit
+// currencies where a normal salary is in the hundreds of millions.
+const highestAmount = 1_000_000_000_000
+
+function salaryChangeSchema(employee: Employee) {
+  const notANumber = `Enter the salary in ${employee.currency} as a plain number, such as 50000.`
+
+  return z.object({
+    amount: z
+      .string(notANumber)
+      .transform((text) => parseAmount(text, employee.currency))
+      .pipe(
+        z
+          .number(notANumber)
+          .positive('Enter a salary above zero.')
+          .max(highestAmount, 'This salary is too high. Check for extra zeros.'),
+      ),
+  })
+}
+
 /** Checks a salary change sent by HR. The amount comes back in minor units, such as cents. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function checkSalaryChange(input: unknown, employee: Employee): Checked {
-  return { ok: true, change: { amount: 0 } }
+  const result = salaryChangeSchema(employee).safeParse(input)
+  if (result.success) return { ok: true, change: result.data }
+
+  const problems = result.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message }))
+  return { ok: false, problems }
 }
