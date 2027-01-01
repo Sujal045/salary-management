@@ -5,8 +5,13 @@ services:
     plan: free
     # The region can't be changed later. Put the Neon database in the same place.
     region: singapore
-    buildCommand: npm ci && npm run build
+    # The tables are updated during the build. A failed update stops the deploy, and the old version stays live.
+    buildCommand: npm ci && npm run build && npm run migrate
     startCommand: npm start
     healthCheckPath: /api/health
     # CI starts each deploy, so that only the exact commit that passed goes live. See .github/workflows/ci.yml.
     autoDeployTrigger: 'off'
+    envVars:
+      # Set by hand in Render. It is a secret, so it never goes in this file.
+      - key: DATABASE_URL
+        sync: false
