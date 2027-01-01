@@ -24,7 +24,9 @@ export const listQuerySchema = z.object({
     .transform(Number),
 })
 
-const joinedOn = z.iso.date({ error: 'Enter a real date, such as 2026-04-01.', abort: true })
+const joinedOn = z.iso
+  .date({ error: 'Enter a real date, such as 2026-04-01.', abort: true })
+  .refine((date) => date >= '1950-01-01', 'Enter a date from 1950 onwards.')
 const name = line('Enter a name.').min(1, 'Enter a name.')
 
 /** Checks a new employee and their starting salary. The country decides the currency. */
