@@ -1,6 +1,7 @@
 import express from 'express'
 import request from 'supertest'
 import { expect, test, vi } from 'vitest'
+import { createApp } from './app.ts'
 import { handleUnexpectedError } from './errors.ts'
 
 test('an unexpected error is logged, and the user sees no details', async () => {
@@ -17,4 +18,11 @@ test('an unexpected error is logged, and the user sees no details', async () => 
   expect(response.status).toBe(500)
   expect(response.body).toEqual({ message: 'Something went wrong. Please try again.' })
   expect(log).toHaveBeenCalledWith(error)
+})
+
+test('a broken web address is the sender’s mistake, so it gives a 400 and not a 500', async () => {
+  const response = await request(createApp()).get('/%zz')
+
+  expect(response.status).toBe(400)
+  expect(response.body).toEqual({ message: 'The request is not valid.' })
 })
