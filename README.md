@@ -57,6 +57,19 @@ npm run dev:server
 npm run dev:web
 ```
 
+## The API
+
+| Request | What it does |
+|---|---|
+| `GET /api/employees` | 25 employees at a time. Takes `search`, `country`, `department`, `jobTitle` and `page` |
+| `GET /api/employees/:id` | One employee with every salary entry |
+| `POST /api/employees` | Adds an employee with a starting salary |
+| `PUT /api/employees/:id` | Changes the details, but not the country or the salaries |
+| `POST /api/employees/:id/salaries` | Changes the salary from a date, and gives the next raise that still applies |
+
+Amounts are sent as text, such as `"50000.50"`, and come back in the smallest unit, such as cents. Mistakes come back with
+status 400 as a list of `problems`, each with its `field` and `message`.
+
 ## Check it
 
 ```bash
