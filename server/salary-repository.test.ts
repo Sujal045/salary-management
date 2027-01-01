@@ -51,3 +51,14 @@ test('another employee’s salary is never mixed in', async () => {
 
   expect(await findCurrentSalary(db, employeeId, '2026-03-01')).toMatchObject({ amount: 5_000_000 })
 })
+
+test('a correction is a new entry for the same date: the latest entry counts, and both are kept', async () => {
+  const june = { employeeId, currency: 'INR', effectiveDate: '2026-06-01', reason: 'Raise' }
+  const mistake = { ...june, id: 101, amount: 60_000_000 } // one zero too many
+  const correction = { ...june, id: 102, amount: 6_000_000 }
+  // Stored in the opposite order, because without the rule PostgreSQL may pick the right one by luck.
+  await db.insert(salaries).overridingSystemValue().values([correction, mistake])
+
+  expect(await findCurrentSalary(db, employeeId, '2026-06-01')).toMatchObject({ amount: 6_000_000 })
+  expect(await db.$count(salaries)).toBe(3)
+})
