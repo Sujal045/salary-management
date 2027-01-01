@@ -11,7 +11,8 @@ function currentSalaries(db: Database, today: string) {
     .selectDistinctOn([salaries.employeeId])
     .from(salaries)
     .where(lte(salaries.effectiveDate, today))
-    .orderBy(salaries.employeeId, desc(salaries.effectiveDate))
+    // Two entries can have the same date. The higher id was entered later, as a correction.
+    .orderBy(salaries.employeeId, desc(salaries.effectiveDate), desc(salaries.id))
     .as('current_salaries')
 }
 
