@@ -112,3 +112,25 @@ test('an empty request reports every field', async () => {
   expect(status).toBe(400)
   expect(body.problems.map((problem: { field: string }) => problem.field)).toEqual(Object.keys(newPerson))
 })
+
+const emailInUse = { field: 'email', message: 'Another employee uses this email.' }
+
+test('an email already in use is reported together with the other mistakes', async () => {
+  await addPerson(db, { email: 'ben.hall@example.com' })
+
+  const { status, body } = await api()
+    .post('/api/employees')
+    .send({ ...newPerson, name: '', email: 'Ben.Hall@Example.com' })
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([{ field: 'name', message: 'Enter a name.' }, emailInUse])
+})
+
+test('when two people add the same email at once, one is saved and the other sees the mistake', async () => {
+  const answers = await Promise.all([1, 2].map(() => api().post('/api/employees').send(newPerson)))
+  const [saved, refused] = answers.sort((a, b) => a.status - b.status)
+
+  expect(saved.status).toBe(201)
+  expect(refused.status).toBe(400)
+  expect(refused.body.problems).toEqual([emailInUse])
+})
