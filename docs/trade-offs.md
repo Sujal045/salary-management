@@ -63,3 +63,11 @@
 - **Why:** the 10,000 employees are the same on every run, so figures and screenshots can be compared.
 - **Cost:** it is made for 1 January 2027. The raises planned for April 2027 take effect as time passes.
 - **Change it when:** the demo has to show planned raises after April 2027. The date is in `sample-data/generate.ts`.
+
+## The last save of an employee's details wins
+
+- **Alternatives:** a version number, so the second person is told to reload, or locking a record while someone edits it.
+- **Why:** there is one HR Manager, so two people rarely edit the same employee at once. Salary changes are separate entries,
+  so none is lost this way.
+- **Cost:** if it does happen, one person's change to a name or job title disappears without a message.
+- **Change it when:** more than one person uses the app. It needs one extra column and one message.

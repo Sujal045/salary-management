@@ -1,13 +1,14 @@
 import { z } from 'zod'
 import { countries } from '../shared/lists.ts'
 import { checkInput, type Checked, type Problem } from './check-input.ts'
-import { checkNewEmployee, email, listQuerySchema } from './employee-input.ts'
+import { checkDetails, checkNewEmployee, email, listQuerySchema } from './employee-input.ts'
 import {
   addEmployee,
   findEmployee,
   isEmailConflict,
   isEmailInUse,
   listEmployees,
+  updateEmployee,
   type Database,
 } from './employee-repository.ts'
 import { findCurrentSalary, listSalaries } from './salary-repository.ts'
@@ -55,10 +56,38 @@ export async function createEmployee(db: Database, input: unknown): Promise<Chec
   return saveUnlessEmailInUse(async () => ({ id: await addEmployee(db, employee, startingSalary) }))
 }
 
+/** Changes an employee's details, but not their salaries. Gives undefined when there is no such employee. */
+export async function changeDetails(
+  db: Database,
+  id: string,
+  input: unknown,
+  today: string,
+): Promise<Checked<{ id: number }> | undefined> {
+  const employee = await loadEmployee(db, id, today)
+  if (!employee) return undefined
+
+  const oldestEntry = (await listSalaries(db, employee.id)).at(-1)!
+  const checked = checkDetails(input, { country: employee.country, firstSalaryOn: oldestEntry.effectiveDate })
+  if (!checked.ok) {
+    // Someone with a leaving date may share their email with a current employee.
+    return employee.leavingDate ? checked : addEmailProblem(db, input, checked.problems, employee.id)
+  }
+
+  return saveUnlessEmailInUse(async () => {
+    await updateEmployee(db, employee.id, checked.value)
+    return { id: employee.id }
+  })
+}
+
 /** When there are mistakes already, looks up the email too, so that HR sees every mistake at once. */
-async function addEmailProblem(db: Database, input: unknown, problems: Problem[]): Promise<Checked<never>> {
+async function addEmailProblem(
+  db: Database,
+  input: unknown,
+  problems: Problem[],
+  exceptId?: number,
+): Promise<Checked<never>> {
   const given = z.object({ email }).safeParse(input)
-  const isInUse = given.success && (await isEmailInUse(db, given.data.email))
+  const isInUse = given.success && (await isEmailInUse(db, given.data.email, exceptId))
   return { ok: false, problems: isInUse ? [...problems, emailInUse] : problems }
 }
 

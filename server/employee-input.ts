@@ -33,19 +33,33 @@ export const listQuerySchema = z.object({
     .transform(Number),
 })
 
-const newEmployeeFields = {
-  name: line('Enter a name.').min(1, 'Enter a name.'),
-  email,
-  country,
-  department,
-  jobTitle,
-  joinedOn: z.iso.date('Enter a real date, such as 2026-04-01.'),
-}
+const joinedOn = z.iso.date({ error: 'Enter a real date, such as 2026-04-01.', abort: true })
+const name = line('Enter a name.').min(1, 'Enter a name.')
 
 /** Checks a new employee and their starting salary. The country decides the currency. */
 export function checkNewEmployee(input: unknown) {
   const chosen = z.object({ country }).safeParse(input)
   const currency = chosen.success ? countries[chosen.data.country] : undefined
 
-  return checkInput(z.object({ ...newEmployeeFields, amount: amountSchema(currency) }), input)
+  const schema = z.object({ name, email, country, department, jobTitle, joinedOn, amount: amountSchema(currency) })
+  return checkInput(schema, input)
+}
+
+/** Checks changed details. The first salary limits the joining date, because salary entries are never changed. */
+export function checkDetails(input: unknown, employee: { country: string; firstSalaryOn: string }) {
+  const { firstSalaryOn } = employee
+  const schema = z.object({
+    name,
+    email,
+    department,
+    jobTitle,
+    joinedOn: joinedOn.refine(
+      (date) => date <= firstSalaryOn,
+      `The first salary starts on ${firstSalaryOn}. Enter that date or an earlier one.`,
+    ),
+    country: z
+      .literal(employee.country, 'The country can’t be changed. Record a move as leaving, then add a new employee.')
+      .optional(),
+  })
+  return checkInput(schema, input)
 }

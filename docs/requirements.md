@@ -41,5 +41,6 @@ ACME's HR team manages salaries for 10,000 employees in several countries in Exc
 - If two people edit the same employee's details at once, the last save wins. Salary changes are never lost this way.
 - Past job titles and departments, and the time between leaving and coming back, are not kept.
 - Countries, departments and job titles are fixed lists that HR cannot edit in the app.
+- A joining date cannot be moved past the first salary entry, because entries are never changed.
 
 **To confirm with ACME:** the 20% and 40% limits, full-time yearly salaries, USD, and leaving CSV import for later.
