@@ -1,7 +1,11 @@
+import path from 'node:path'
 import express from 'express'
 import { handleUnexpectedError } from './errors.ts'
 
-export function createApp() {
+const builtPage = path.join(import.meta.dirname, '../dist')
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function createApp(webFolder = builtPage) {
   const app = express()
 
   app.get('/api/health', (_request, response) => {
