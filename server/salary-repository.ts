@@ -6,7 +6,7 @@ import { salaries } from './schema.ts'
  * The salary that each employee has on the given date. This is the only place that decides which salary counts, so the
  * employee page and the insights always agree.
  */
-function currentSalaries(db: Database, today: string) {
+export function currentSalaries(db: Database, today: string) {
   return db
     .selectDistinctOn([salaries.employeeId])
     .from(salaries)

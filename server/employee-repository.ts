@@ -1,4 +1,6 @@
+import { eq, getTableColumns, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
+import { currentSalaries } from './salary-repository.ts'
 import { employees, salaries } from './schema.ts'
 
 /** The live database, the one inside the tests, or a transaction on either. */
@@ -15,4 +17,22 @@ export function addEmployee(db: Database, employee: NewEmployee, startingSalary:
     await tx.insert(salaries).values({ ...startingSalary, employeeId: id })
     return id
   })
+}
+
+/** Part of the employee list, sorted by name, and how many employees there are in total. */
+export async function listEmployees(db: Database, today: string, part: { limit: number; offset: number }) {
+  const current = currentSalaries(db, today)
+  const list = await db
+    .select({
+      ...getTableColumns(employees),
+      hasLeft: sql<boolean>`coalesce(${employees.leavingDate} < ${today}, false)`,
+      currentSalary: { amount: current.amount, currency: current.currency },
+    })
+    .from(employees)
+    .leftJoin(current, eq(current.employeeId, employees.id))
+    .orderBy(employees.name, employees.id)
+    .limit(part.limit)
+    .offset(part.offset)
+
+  return { employees: list, total: await db.$count(employees) }
 }
