@@ -4,7 +4,7 @@ import { parseAmount } from '../shared/money.ts'
 export type Problem = { field: string; message: string }
 
 type Employee = { currency: string }
-type SalaryChange = { amount: number }
+type SalaryChange = { amount: number; effectiveDate: string; reason: string }
 type Checked = { ok: true; change: SalaryChange } | { ok: false; problems: Problem[] }
 
 // In minor units: 10 billion dollars, or 1 trillion yen. It only stops nonsense, because one limit has to fit
@@ -24,6 +24,12 @@ function salaryChangeSchema(employee: Employee) {
           .positive('Enter a salary above zero.')
           .max(highestAmount, 'This salary is too high. Check for extra zeros.'),
       ),
+    effectiveDate: z.iso.date('Enter the date the salary starts, such as 2026-04-01.'),
+    reason: z
+      .string('Enter a reason.')
+      .trim()
+      .min(1, 'Enter a reason.')
+      .max(200, 'Keep the reason to 200 characters or fewer.'),
   })
 }
 
