@@ -1,7 +1,15 @@
+import { z } from 'zod'
 import { countries } from '../shared/lists.ts'
-import { checkInput, type Checked } from './check-input.ts'
-import { checkNewEmployee, listQuerySchema } from './employee-input.ts'
-import { addEmployee, findEmployee, listEmployees, type Database } from './employee-repository.ts'
+import { checkInput, type Checked, type Problem } from './check-input.ts'
+import { checkNewEmployee, email, listQuerySchema } from './employee-input.ts'
+import {
+  addEmployee,
+  findEmployee,
+  isEmailConflict,
+  isEmailInUse,
+  listEmployees,
+  type Database,
+} from './employee-repository.ts'
 import { findCurrentSalary, listSalaries } from './salary-repository.ts'
 
 const pageSize = 25
@@ -30,10 +38,12 @@ export async function getEmployee(db: Database, id: string, today: string) {
   }
 }
 
+const emailInUse: Problem = { field: 'email', message: 'Another employee uses this email.' }
+
 /** Adds an employee, paid from the day they join. Gives their id. */
 export async function createEmployee(db: Database, input: unknown): Promise<Checked<{ id: number }>> {
   const checked = checkNewEmployee(input)
-  if (!checked.ok) return checked
+  if (!checked.ok) return addEmailProblem(db, input, checked.problems)
 
   const { amount, ...employee } = checked.value
   const startingSalary = {
@@ -42,7 +52,24 @@ export async function createEmployee(db: Database, input: unknown): Promise<Chec
     effectiveDate: employee.joinedOn,
     reason: 'Starting salary',
   }
-  return { ok: true, value: { id: await addEmployee(db, employee, startingSalary) } }
+  return saveUnlessEmailInUse(async () => ({ id: await addEmployee(db, employee, startingSalary) }))
+}
+
+/** When there are mistakes already, looks up the email too, so that HR sees every mistake at once. */
+async function addEmailProblem(db: Database, input: unknown, problems: Problem[]): Promise<Checked<never>> {
+  const given = z.object({ email }).safeParse(input)
+  const isInUse = given.success && (await isEmailInUse(db, given.data.email))
+  return { ok: false, problems: isInUse ? [...problems, emailInUse] : problems }
+}
+
+/** Saves, and lets the database decide about the email. That also works when two people save at the same moment. */
+async function saveUnlessEmailInUse<T>(save: () => Promise<T>): Promise<Checked<T>> {
+  try {
+    return { ok: true, value: await save() }
+  } catch (error) {
+    if (isEmailConflict(error)) return { ok: false, problems: [emailInUse] }
+    throw error
+  }
 }
 
 /** Finds an employee by the id in a web address, which can be any text. */

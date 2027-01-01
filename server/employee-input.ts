@@ -15,6 +15,7 @@ function line(messageWhenMissing: string) {
 }
 
 const wrongEmail = 'Enter an email address, such as name@example.com.'
+export const email = line(wrongEmail).pipe(z.email(wrongEmail))
 const country = z.enum(Object.keys(countries), 'Choose a country from the list.')
 const department = z.enum(departments, 'Choose a department from the list.')
 const jobTitle = z.enum(jobTitles, 'Choose a job title from the list.')
@@ -34,7 +35,7 @@ export const listQuerySchema = z.object({
 
 const newEmployeeFields = {
   name: line('Enter a name.').min(1, 'Enter a name.'),
-  email: line(wrongEmail).pipe(z.email(wrongEmail)),
+  email,
   country,
   department,
   jobTitle,

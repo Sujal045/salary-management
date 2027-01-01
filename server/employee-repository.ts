@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, ilike, or, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, ilike, isNull, or, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import { currentSalaries } from './salary-repository.ts'
 import { employees, salaries } from './schema.ts'
@@ -30,6 +30,18 @@ function employeeFields(today: string) {
 export async function findEmployee(db: Database, id: number, today: string) {
   const rows = await db.select(employeeFields(today)).from(employees).where(eq(employees.id, id))
   return rows.at(0)
+}
+
+/** Says whether a current employee uses this email. Capital letters make no difference. */
+export async function isEmailInUse(db: Database, email: string) {
+  const sameEmail = sql`lower(${employees.email}) = lower(${email})`
+  return (await db.$count(employees, and(sameEmail, isNull(employees.leavingDate)))) > 0
+}
+
+/** Recognizes the error PostgreSQL gives when a save would break the rule of one current employee per email. */
+export function isEmailConflict(error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined
+  return cause instanceof Error && 'constraint' in cause && cause.constraint === 'one_current_employee_per_email'
 }
 
 type Filters = { search?: string; country?: string; department?: string; jobTitle?: string }
