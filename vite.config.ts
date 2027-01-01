@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { test: { name: 'server', include: ['server/**/*.test.ts'] } },
+      { test: { name: 'server', include: ['{server,shared}/**/*.test.ts'] } },
       { test: { name: 'web', include: ['web/**/*.test.tsx'], environment: 'jsdom' } },
     ],
   },
