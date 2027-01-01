@@ -9,7 +9,15 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { test: { name: 'server', include: ['{server,shared,sample-data}/**/*.test.ts'] } },
+      {
+        test: {
+          name: 'server',
+          include: ['{server,shared,sample-data}/**/*.test.ts'],
+          // Starting PostgreSQL inside a test takes a few seconds, close to the usual limit of 5.
+          testTimeout: 20_000,
+          hookTimeout: 20_000,
+        },
+      },
       { test: { name: 'web', include: ['web/**/*.test.tsx'], environment: 'jsdom' } },
     ],
   },
