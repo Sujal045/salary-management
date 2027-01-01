@@ -62,3 +62,9 @@ test('a correction is a new entry for the same date: the latest entry counts, an
   expect(await findCurrentSalary(db, employeeId, '2026-06-01')).toMatchObject({ amount: 6_000_000 })
   expect(await db.$count(salaries)).toBe(3)
 })
+
+test('a cancelled raise never counts', async () => {
+  await addSalary(6_000_000, '2026-06-01', true)
+
+  expect(await findCurrentSalary(db, employeeId, '2026-06-01')).toMatchObject({ amount: 5_000_000 })
+})
