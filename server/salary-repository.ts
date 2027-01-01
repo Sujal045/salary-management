@@ -21,3 +21,12 @@ export async function findCurrentSalary(db: Database, employeeId: number, today:
   const rows = await db.select().from(current).where(eq(current.employeeId, employeeId))
   return rows.at(0)
 }
+
+/** Every entry of one employee, the newest first. Corrected and cancelled entries are included. */
+export function listSalaries(db: Database, employeeId: number) {
+  return db
+    .select()
+    .from(salaries)
+    .where(eq(salaries.employeeId, employeeId))
+    .orderBy(desc(salaries.effectiveDate), desc(salaries.id))
+}

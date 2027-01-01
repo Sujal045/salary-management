@@ -19,6 +19,19 @@ export function addEmployee(db: Database, employee: NewEmployee, startingSalary:
   })
 }
 
+/** Every column, and whether the last day at work has passed. */
+function employeeFields(today: string) {
+  return {
+    ...getTableColumns(employees),
+    hasLeft: sql<boolean>`coalesce(${employees.leavingDate} < ${today}, false)`,
+  }
+}
+
+export async function findEmployee(db: Database, id: number, today: string) {
+  const rows = await db.select(employeeFields(today)).from(employees).where(eq(employees.id, id))
+  return rows.at(0)
+}
+
 type Filters = { search?: string; country?: string; department?: string; jobTitle?: string }
 type Part = { limit: number; offset: number }
 
@@ -36,8 +49,7 @@ export async function listEmployees(db: Database, today: string, filters: Filter
   const current = currentSalaries(db, today)
   const list = await db
     .select({
-      ...getTableColumns(employees),
-      hasLeft: sql<boolean>`coalesce(${employees.leavingDate} < ${today}, false)`,
+      ...employeeFields(today),
       currentSalary: { amount: current.amount, currency: current.currency },
     })
     .from(employees)
