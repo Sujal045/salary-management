@@ -10,6 +10,9 @@ export type SampleEmployee = {
   salaries: Omit<typeof salaries.$inferInsert, 'employeeId'>[]
 }
 
+// The sample was made for this date. A fixed date keeps the data the same on every run.
+export const sampleToday = '2027-01-01'
+
 /** Makes up 10,000 employees. They are the same ones every time. */
 export function generateEmployees(): SampleEmployee[] {
   const random = createRandom(2027)
