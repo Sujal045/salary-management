@@ -3,7 +3,11 @@
 A web app for an HR Manager to manage the salaries of 10,000 employees in several countries, and to see how the
 organization pays people. It replaces a set of Excel files.
 
-The scope is in [docs/requirements.md](docs/requirements.md).
+**Live app:** <https://salary-management-cg1x.onrender.com>. It runs on a free service that sleeps when nobody uses it, so
+the first visit can take about a minute. All the data is made up.
+
+The scope is in [docs/requirements.md](docs/requirements.md), and the main choices are in
+[docs/trade-offs.md](docs/trade-offs.md).
 
 ## Run it
 
