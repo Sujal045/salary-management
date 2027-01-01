@@ -36,3 +36,18 @@ test('when the starting salary cannot be saved, the employee is not saved either
 
   expect(await db.select().from(employees)).toEqual([])
 })
+
+test('two current employees cannot share an email, whatever the capital letters', async () => {
+  await addEmployee(db, asha, startingSalary)
+
+  const second = addEmployee(db, { ...asha, name: 'Asha Rao-Mehta', email: 'Asha.Rao@Example.com' }, startingSalary)
+
+  await expect(second).rejects.toMatchObject({ cause: { constraint: 'one_current_employee_per_email' } })
+})
+
+test('an email can be used again once its owner has a leaving date', async () => {
+  await addEmployee(db, { ...asha, leavingDate: '2026-06-30' }, startingSalary)
+  await addEmployee(db, { ...asha, country: 'Germany', joinedOn: '2026-07-01' }, startingSalary)
+
+  expect(await db.$count(employees)).toBe(2)
+})
