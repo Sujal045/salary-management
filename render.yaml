@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: salary-management
+    runtime: node
+    plan: free
+    # The region can't be changed later. Put the Neon database in the same place.
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    # We push failing tests on purpose. Only a commit that passes CI goes live.
+    autoDeployTrigger: checksPass
