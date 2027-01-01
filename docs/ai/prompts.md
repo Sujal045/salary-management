@@ -78,3 +78,18 @@ Do not write code yet.
 3. After I answer, draft `docs/requirements.md`, one page at most, for me to edit.
 
 Then stop and wait for me.
+
+# Later prompts
+
+## Answers to the open questions
+
+> 1A, 3A, 6A, 11A
+>
+> These are the changes, for others go with your picks
+
+The AI had given lettered options for twelve questions. These four answers differ from its picks:
+
+- **1A:** leave the live page open, with a "made-up data" notice.
+- **3A:** "paid far from others" means more than 40% from the median.
+- **6A:** when two people edit at once, the last save wins.
+- **11A:** an employee's country cannot be changed.

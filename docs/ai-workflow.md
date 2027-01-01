@@ -1,0 +1,29 @@
+# AI log
+
+Moments where the author changed a suggestion, made a real choice, or something caught an AI mistake.
+
+## Think
+
+> **No login on the live page**
+> - **Asked:** how to protect the data on a page anyone can open
+> - **AI gave:** open page, one shared login or user accounts; it suggested the shared login
+> - **I decided:** open page with a "made-up data" notice. Reason: Focusing on core functionality as of now.
+> - **Checked by:** nothing to run yet
+
+> **Paid far from others means 40% from the median**
+> - **Asked:** whether there is a better rule than 40% from the median in groups of 5 or more
+> - **AI gave:** 40%, 30% or a statistical rule; it suggested 30%
+> - **I decided:** keep 40%. Reason: 30% gap between salaries can be considered as normal.
+> - **Checked by:** nothing to run yet
+
+> **The last save wins**
+> - **Asked:** what happens when two people edit the same employee at once
+> - **AI gave:** last save wins, a version number or locking; it suggested the version number
+> - **I decided:** the last save wins. Reason: There is only one user (HR) so focus on core functionalities rather than adding more complexity.
+> - **Checked by:** nothing to run yet
+
+> **Country cannot be changed**
+> - **Asked:** nothing; AI raised the question of someone moving to another country
+> - **AI gave:** never allow it, or ask for a new salary in the same save; it suggested the second
+> - **I decided:** never allow it; a move becomes a second record. Reason: Country is an integral part of a salary record, as it determines the currency, taxation, and applicable payroll regulations. Changing the country on an existing record could compromise historical salary data and reporting accuracy. Creating a separate record for a country change ensures data integrity, preserves salary history, and provides a clear audit trail.
+> - **Checked by:** nothing to run yet
