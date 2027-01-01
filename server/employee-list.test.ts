@@ -2,9 +2,9 @@ import { sql } from 'drizzle-orm'
 import request from 'supertest'
 import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { createTestDatabase, type TestDatabase } from '../test/database.ts'
+import { addPerson } from '../test/people.ts'
 import { createApp } from './app.ts'
-import { addEmployee } from './employee-repository.ts'
-import { employees, salaries } from './schema.ts'
+import { salaries } from './schema.ts'
 
 let db: TestDatabase
 
@@ -20,22 +20,8 @@ function getList(query = '') {
   return request(createApp({ db, today: () => '2026-07-01' })).get(`/api/employees${query}`)
 }
 
-let number = 0
-function addPerson(details: Partial<typeof employees.$inferInsert> & { name: string }) {
-  const person = {
-    email: `person${++number}@example.com`,
-    country: 'India',
-    department: 'Engineering',
-    jobTitle: 'Software Engineer',
-    joinedOn: '2026-01-01',
-    ...details,
-  }
-  const salary = { amount: 5_000_000, currency: 'INR', effectiveDate: person.joinedOn, reason: 'Starting salary' }
-  return addEmployee(db, person, salary)
-}
-
 test('the list shows 25 employees at a time, sorted by name, and the total', async () => {
-  for (let i = 26; i >= 1; i--) await addPerson({ name: `Person ${String(i).padStart(2, '0')}` })
+  for (let i = 26; i >= 1; i--) await addPerson(db, { name: `Person ${String(i).padStart(2, '0')}` })
 
   const first = await getList()
   const second = await getList('?page=2')
@@ -48,7 +34,7 @@ test('the list shows 25 employees at a time, sorted by name, and the total', asy
 })
 
 test('each employee in the list has the salary that counts today', async () => {
-  const employeeId = await addPerson({ name: 'Asha Rao' })
+  const employeeId = await addPerson(db, { name: 'Asha Rao' })
   const raise = { employeeId, currency: 'INR', reason: 'Raise' }
   await db.insert(salaries).values([
     { ...raise, amount: 6_000_000, effectiveDate: '2026-06-01' },
@@ -61,9 +47,9 @@ test('each employee in the list has the salary that counts today', async () => {
 })
 
 test('people who have left stay in the list and are marked, from the day after their last day', async () => {
-  await addPerson({ name: 'Ben, left yesterday', leavingDate: '2026-06-30' })
-  await addPerson({ name: 'Cara, last day today', leavingDate: '2026-07-01' })
-  await addPerson({ name: 'Dev, staying' })
+  await addPerson(db, { name: 'Ben, left yesterday', leavingDate: '2026-06-30' })
+  await addPerson(db, { name: 'Cara, last day today', leavingDate: '2026-07-01' })
+  await addPerson(db, { name: 'Dev, staying' })
 
   const { body } = await getList()
 
@@ -84,9 +70,9 @@ async function namesFound(query: string) {
 }
 
 test('a search finds part of a name or an email, whatever the capital letters', async () => {
-  await addPerson({ name: 'Asha Rao', email: 'a.rao@example.com' })
-  await addPerson({ name: 'Natasha Bose', email: 'n.bose@example.com' })
-  await addPerson({ name: 'Ben Hall', email: 'ben_hall@example.com' })
+  await addPerson(db, { name: 'Asha Rao', email: 'a.rao@example.com' })
+  await addPerson(db, { name: 'Natasha Bose', email: 'n.bose@example.com' })
+  await addPerson(db, { name: 'Ben Hall', email: 'ben_hall@example.com' })
 
   expect(await namesFound('?search=asha')).toEqual(['Asha Rao', 'Natasha Bose'])
   expect(await namesFound('?search=N.BOSE')).toEqual(['Natasha Bose'])
@@ -97,11 +83,11 @@ test('a search finds part of a name or an email, whatever the capital letters', 
 
 test('country, department, job title and search work together', async () => {
   const match = { country: 'Japan', department: 'Sales', jobTitle: 'Sales Manager' }
-  await addPerson({ name: 'Yuki Ito', ...match })
-  await addPerson({ name: 'Yuki, other country', ...match, country: 'Germany' })
-  await addPerson({ name: 'Yuki, other department', ...match, department: 'Finance' })
-  await addPerson({ name: 'Yuki, other title', ...match, jobTitle: 'Account Manager' })
-  await addPerson({ name: 'Other name', ...match })
+  await addPerson(db, { name: 'Yuki Ito', ...match })
+  await addPerson(db, { name: 'Yuki, other country', ...match, country: 'Germany' })
+  await addPerson(db, { name: 'Yuki, other department', ...match, department: 'Finance' })
+  await addPerson(db, { name: 'Yuki, other title', ...match, jobTitle: 'Account Manager' })
+  await addPerson(db, { name: 'Other name', ...match })
 
   const query = '?search=yuki&country=Japan&department=Sales&jobTitle=Sales%20Manager'
   expect(await namesFound(query)).toEqual(['Yuki Ito'])
