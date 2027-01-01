@@ -187,3 +187,54 @@ test('the details of an unknown employee cannot be changed', async () => {
   expect(status).toBe(404)
   expect(body).toEqual({ message: 'This employee does not exist.' })
 })
+
+const raise = { amount: '60000', effectiveDate: '2026-04-01', reason: 'Yearly raise' }
+
+test('a salary is changed from a date, in the currency of the employee', async () => {
+  const id = await addPerson(db)
+
+  const { status, body } = await api().post(`/api/employees/${id}/salaries`).send(raise)
+
+  expect(status).toBe(201)
+  expect(body).toEqual({ nextSalary: null })
+  const after = await api().get(`/api/employees/${id}`)
+  expect(after.body.currentSalary).toMatchObject({ ...raise, amount: 6_000_000, currency: 'INR' })
+  expect(after.body.salaries).toHaveLength(2)
+})
+
+test('a change in April mentions the June raise that still applies, in its corrected form', async () => {
+  const id = await addPerson(db)
+  const entry = { employeeId: id, currency: 'INR', effectiveDate: '2026-06-01', reason: 'Raise' }
+  await db.insert(salaries).values([
+    { ...entry, effectiveDate: '2026-05-01', amount: 5_500_000, cancelled: true },
+    { ...entry, amount: 70_000_000 },
+    { ...entry, amount: 7_000_000 },
+  ])
+
+  const { status, body } = await api().post(`/api/employees/${id}/salaries`).send(raise)
+
+  expect(status).toBe(201)
+  expect(body.nextSalary).toMatchObject({ effectiveDate: '2026-06-01', amount: 7_000_000, currency: 'INR' })
+})
+
+test('every mistake in a salary change is reported, and nothing is saved', async () => {
+  const id = await addPerson(db)
+  const mistakes = { amount: '0', effectiveDate: '2025-12-31', reason: 'bell \u0007' }
+
+  const { status, body } = await api().post(`/api/employees/${id}/salaries`).send(mistakes)
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([
+    { field: 'amount', message: 'Enter a salary above zero.' },
+    { field: 'effectiveDate', message: 'This employee joined on 2026-01-01. Enter that date or a later one.' },
+    { field: 'reason', message: 'Use normal characters only.' },
+  ])
+  expect(await db.$count(salaries)).toBe(1)
+})
+
+test('the salary of an unknown employee cannot be changed', async () => {
+  const { status, body } = await api().post('/api/employees/999/salaries').send(raise)
+
+  expect(status).toBe(404)
+  expect(body).toEqual({ message: 'This employee does not exist.' })
+})
