@@ -1,0 +1,13 @@
+# The assessment brief is the company's document. Never push it.
+*.docx
+
+# Secrets: API keys, database URLs
+.env
+.env.*
+!.env.example
+
+# Installed packages, test output and the built web page
+node_modules/
+coverage/
+test-results/
+dist/
