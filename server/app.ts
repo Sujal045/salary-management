@@ -4,7 +4,6 @@ import { handleUnexpectedError } from './errors.ts'
 
 const builtPage = path.join(import.meta.dirname, '../dist')
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function createApp(webFolder = builtPage) {
   const app = express()
 
@@ -14,6 +13,12 @@ export function createApp(webFolder = builtPage) {
 
   app.use('/api', (_request, response) => {
     response.status(404).json({ message: 'Not found' })
+  })
+
+  // The page decides what to show for its own addresses, so every one of them gets the same file.
+  app.use(express.static(webFolder))
+  app.get('/{*address}', (_request, response) => {
+    response.sendFile('index.html', { root: webFolder })
   })
 
   app.use(handleUnexpectedError)

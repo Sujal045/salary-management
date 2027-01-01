@@ -11,10 +11,19 @@ You need Node 24.
 
 ```bash
 npm install
+npm run build
 npm start
 ```
 
-The server listens on <http://localhost:3000>. To see that it is running, open <http://localhost:3000/api/health>.
+Open <http://localhost:3000>. One server delivers both the page and the API. To see only that it is running, open
+<http://localhost:3000/api/health>.
+
+While developing, run these in two terminals and open the address that Vite prints. Both restart when a file changes.
+
+```bash
+npm run dev:server
+npm run dev:web
+```
 
 ## Check it
 
