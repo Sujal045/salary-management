@@ -1,4 +1,5 @@
 import express from 'express'
+import { handleUnexpectedError } from './errors.ts'
 
 export function createApp() {
   const app = express()
@@ -10,6 +11,8 @@ export function createApp() {
   app.use('/api', (_request, response) => {
     response.status(404).json({ message: 'Not found' })
   })
+
+  app.use(handleUnexpectedError)
 
   return app
 }
