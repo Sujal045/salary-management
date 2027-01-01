@@ -9,19 +9,24 @@ type Employee = { currency: string; joinedOn: string }
 // currencies where a normal salary is in the hundreds of millions.
 const highestAmount = 1_000_000_000_000
 
-function salaryChangeSchema(employee: Employee) {
-  const notANumber = `Enter the salary in ${employee.currency} as a plain number, such as 50000.`
+/** Reads an amount into minor units. Without a currency, when none is chosen yet, it only checks that it is a number. */
+export function amountSchema(currency?: string) {
+  const notANumber = `Enter the salary ${currency ? `in ${currency} ` : ''}as a plain number, such as 50000.`
 
+  return z
+    .string(notANumber)
+    .transform((text) => parseAmount(text, currency ?? 'USD'))
+    .pipe(
+      z
+        .number(notANumber)
+        .positive('Enter a salary above zero.')
+        .max(highestAmount, 'This salary is too high. Check for extra zeros.'),
+    )
+}
+
+function salaryChangeSchema(employee: Employee) {
   return z.object({
-    amount: z
-      .string(notANumber)
-      .transform((text) => parseAmount(text, employee.currency))
-      .pipe(
-        z
-          .number(notANumber)
-          .positive('Enter a salary above zero.')
-          .max(highestAmount, 'This salary is too high. Check for extra zeros.'),
-      ),
+    amount: amountSchema(employee.currency),
     effectiveDate: z.iso
       // abort: an impossible date gets this message only, and is not also compared with the joining date.
       .date({ error: 'Enter the date the salary starts, such as 2026-04-01.', abort: true })

@@ -1,6 +1,7 @@
+import { countries } from '../shared/lists.ts'
 import { checkInput, type Checked } from './check-input.ts'
-import { listQuerySchema } from './employee-input.ts'
-import { findEmployee, listEmployees, type Database } from './employee-repository.ts'
+import { checkNewEmployee, listQuerySchema } from './employee-input.ts'
+import { addEmployee, findEmployee, listEmployees, type Database } from './employee-repository.ts'
 import { findCurrentSalary, listSalaries } from './salary-repository.ts'
 
 const pageSize = 25
@@ -27,6 +28,21 @@ export async function getEmployee(db: Database, id: string, today: string) {
     currentSalary: (await findCurrentSalary(db, employee.id, today)) ?? null,
     salaries: await listSalaries(db, employee.id),
   }
+}
+
+/** Adds an employee, paid from the day they join. Gives their id. */
+export async function createEmployee(db: Database, input: unknown): Promise<Checked<{ id: number }>> {
+  const checked = checkNewEmployee(input)
+  if (!checked.ok) return checked
+
+  const { amount, ...employee } = checked.value
+  const startingSalary = {
+    amount,
+    currency: countries[employee.country],
+    effectiveDate: employee.joinedOn,
+    reason: 'Starting salary',
+  }
+  return { ok: true, value: { id: await addEmployee(db, employee, startingSalary) } }
 }
 
 /** Finds an employee by the id in a web address, which can be any text. */

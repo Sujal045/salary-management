@@ -1,7 +1,7 @@
 import { Router, type Response } from 'express'
 import type { Checked } from './check-input.ts'
 import type { Database } from './employee-repository.ts'
-import { findEmployees, getEmployee } from './employee-service.ts'
+import { createEmployee, findEmployees, getEmployee } from './employee-service.ts'
 
 export function employeeRoutes(db: Database, today: () => string) {
   const routes = Router()
@@ -14,6 +14,10 @@ export function employeeRoutes(db: Database, today: () => string) {
     const employee = await getEmployee(db, request.params.id, today())
     if (employee) response.json(employee)
     else sendNotFound(response)
+  })
+
+  routes.post('/', async (request, response) => {
+    sendChecked(response.status(201), await createEmployee(db, request.body ?? {}))
   })
 
   return routes
