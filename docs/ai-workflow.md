@@ -27,3 +27,11 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **AI gave:** never allow it, or ask for a new salary in the same save; it suggested the second
 > - **I decided:** never allow it; a move becomes a second record. Reason: Country is an integral part of a salary record, as it determines the currency, taxation, and applicable payroll regulations. Changing the country on an existing record could compromise historical salary data and reporting accuracy. Creating a separate record for a country change ensures data integrity, preserves salary history, and provides a clear audit trail.
 > - **Checked by:** nothing to run yet
+
+## Skeleton
+
+> **A broken web address gave a 500**
+> - **Asked:** wrong input never causes a 500
+> - **AI gave:** an error handler that treated every error as unexpected, so the address `/%zz` gave a 500
+> - **I decided:** Malformed URLs and invalid client inputs should return a 400 Bad Request, while 500 errors should be reserved for unexpected server-side failures.
+> - **Checked by:** opening the address on the running server; then a failing test, and the fix that made it pass
