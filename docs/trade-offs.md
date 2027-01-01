@@ -22,3 +22,12 @@
   should not make Render treat the app as broken.
 - **Cost:** the check still answers 200 when the database is down.
 - **Change it when:** the database is always on, or we add monitoring that needs to know.
+
+## Money travels as text and is stored in whole minor units
+
+- **Alternatives:** send and calculate with decimal numbers, or add a money library.
+- **Why:** decimal numbers can lose a cent: in JavaScript, `0.29 * 100` is `28.999999999999996`. Moving the decimal point
+  in the text is exact. The number of decimals for each currency comes from JavaScript's own `Intl`, so we keep no list.
+- **Cost:** HR must type `50000.50`, without a thousands separator. `50,000` is refused, because in some countries the
+  comma marks the decimals.
+- **Change it when:** we need to split or multiply amounts, where a library would handle the rounding.

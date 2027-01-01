@@ -1,5 +1,20 @@
-/** Reads an amount typed by HR into whole minor units, such as cents. Gives null when it is not a valid amount. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/** How many decimals a currency has: 2 for USD, 0 for JPY, 3 for KWD. */
+function decimalsOf(currency: string): number {
+  const format = new Intl.NumberFormat('en', { style: 'currency', currency })
+  return format.resolvedOptions().maximumFractionDigits ?? 2
+}
+
+/**
+ * Reads an amount typed by HR into whole minor units, such as cents. Gives null when it is not a valid amount.
+ * It moves the decimal point in the text, because calculating with decimal numbers can lose a cent.
+ */
 export function parseAmount(text: string, currency: string): number | null {
-  return null
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text.trim())
+  if (!match) return null
+
+  const [, whole, fraction = ''] = match
+  const decimals = decimalsOf(currency)
+  if (fraction.length > decimals) return null
+
+  return Number(whole + fraction.padEnd(decimals, '0'))
 }
