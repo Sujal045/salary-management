@@ -44,10 +44,20 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **I decided:** Validate the date format and validity first, and run business-rule checks only if the date is valid, avoiding redundant error messages.
 > - **Checked by:** the test for reporting every mistake failed; it passes now that an impossible date stops further checks
 
-> **Failing commits reached the live app**
+> **A wrong claim that failing commits went live**
 > - **Asked:** only commits that pass CI go live
-> - **AI gave:** Render's "after CI passes" setting, and a first check with one failing commit that seemed to prove it.
->   When CI passes for one commit, Render deploys the newest commit on the branch. Three times that was a failing test,
->   pushed while the previous commit was still being checked
+> - **AI gave:** a claim that Render had deployed three failing tests. It came from GitHub's list of deploys, which names the
+>   newest commit on the branch and not the one that Render used. CI was changed to start each deploy because of this claim
 > - **I decided:** Deploy only the exact commit that passed CI, rather than the latest commit on the branch, to prevent unverified code from reaching production.
-> - **Checked by:** comparing the times of the CI results and the deploys on GitHub
+> - **Checked by:** the author opened two of the deploys in Render, one before and one after the change. Both used a commit that
+>   had passed CI
+
+## Database
+
+> **A test that could not fail**
+> - **Asked:** a failing test before each rule
+> - **AI gave:** a test for "the latest entry for a date counts" that passed before the rule existed, and committed it as a
+>   failing test. PostgreSQL had picked the right entry by luck
+> - **I decided:** Enforce proper TDD by ensuring the test genuinely fails before implementation, with one commit for the failing test and another for the fix, without unnecessary verification commits.
+> - **Checked by:** taking the rule out again. The test still passed, so it was changed until it failed without the rule.
+>   The two test commits were then combined into one

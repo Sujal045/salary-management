@@ -34,12 +34,12 @@
 
 ## CI starts each deploy
 
-- **Alternative:** Render's own "deploy after CI passes" setting, which needs no secret. We used it first. When one commit
-  passes, it deploys the newest commit on the branch, and three times that was a failing test.
-- **Why:** we push failing tests on purpose. CI gives Render the exact commit that passed, so a failing one can't go live.
+- **Alternative:** Render's own "deploy after CI passes" setting, which needs no secret. We used it first, and it works: the
+  deploy we checked in Render used the commit that had passed.
+- **Why:** we push failing tests on purpose. CI names the exact commit to deploy, so the rule can be read in our own code.
 - **Cost:** the repository needs one secret, the deploy address. If two commits pass at almost the same time, the older one
   could be deployed last. The next passing commit corrects that.
-- **Change it when:** failing tests are no longer pushed to the main branch.
+- **Change it when:** we want less setup. Going back takes one line in `render.yaml` and removes the secret.
 
 ## One query decides the current salary
 
