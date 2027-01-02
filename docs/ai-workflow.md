@@ -71,3 +71,12 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **I decided:** Rely on the database's unique constraint to prevent duplicate emails, avoiding race conditions and unnecessary pre-save checks.
 > - **Checked by:** removing the safeguard before the commit. The check before saving was then dropped when nothing else is
 >   wrong, so the database alone decides, and the test fails without that rule
+
+## Insights
+
+> **A query that was only slow on a freshly filled database**
+> - **Asked:** the list of people paid more than 40% from the median
+> - **AI gave:** a query that passed every test, but ran for more than 30 seconds with 10,000 employees when PostgreSQL had
+>   no statistics yet. It worked out the salaries again for each person
+> - **I decided:** Work out each person's current salary once per query and reuse it, so the query stays fast whether or not PostgreSQL has up-to-date statistics.
+> - **Checked by:** timing it on the sample data with and without statistics. After the change, both take about 0.1 seconds
