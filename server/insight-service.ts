@@ -1,12 +1,10 @@
 import { z } from 'zod'
+import { insightLimits } from '../shared/insight-limits.ts'
 import { ratesFrom, toDollars } from '../shared/rates.ts'
 import { checkInput, type Checked } from './check-input.ts'
 import { country } from './employee-input.ts'
 import type { Database } from './employee-repository.ts'
 import { paidFarFromMedian, payByCountry, payByJobTitle } from './insight-repository.ts'
-
-// The limits in docs/requirements.md, to confirm with ACME. In a smaller group, one person moves the median too much.
-const limits = { percent: 40, smallestGroup: 5 }
 
 /** Pay for each country in its own currency, and in US dollars so that countries can be compared. */
 export async function findPayByCountry(db: Database, today: string) {
@@ -34,11 +32,11 @@ export async function findPayByJobTitle(db: Database, query: unknown, today: str
   const groups = await payByJobTitle(db, checked.value.country, today)
   return {
     ok: true,
-    value: groups.map((group) => ({ ...group, tooSmallToCompare: group.people < limits.smallestGroup })),
+    value: groups.map((group) => ({ ...group, tooSmallToCompare: group.people < insightLimits.smallestGroup })),
   }
 }
 
 /** People whose pay HR may want to look at, compared with others in the same job title and country. */
 export function findPaidFarFromMedian(db: Database, today: string) {
-  return paidFarFromMedian(db, today, limits)
+  return paidFarFromMedian(db, today, insightLimits)
 }
