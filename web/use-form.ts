@@ -19,7 +19,9 @@ export function useForm<T>(
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const body = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))
+    // With the button that was pressed, so that "Save anyway" can send that HR has confirmed.
+    const fields = new FormData(event.currentTarget, event.nativeEvent.submitter)
+    const body = JSON.stringify(Object.fromEntries(fields))
 
     setIsSaving(true)
     const answer = await callApi<T>(address, { method, headers: { 'Content-Type': 'application/json' }, body })
@@ -33,10 +35,19 @@ export function useForm<T>(
     }
   }
 
+  const problemOf = (field: string) => problems.find((problem) => problem.field === field)?.message
+
+  /** The question about a large change is about what was typed. After typing something else, the next save checks again. */
+  function onChange() {
+    if (!problemOf('confirmed')) return
+    setProblems([])
+    setMessage('')
+  }
+
   return {
     // noValidate: the server checks everything and reports all mistakes at once. The browser would show one at a time.
-    formProps: { ref, onSubmit, noValidate: true },
-    problemOf: (field: string) => problems.find((problem) => problem.field === field)?.message,
+    formProps: { ref, onSubmit, onChange, noValidate: true },
+    problemOf,
     message,
     isSaving,
   }
