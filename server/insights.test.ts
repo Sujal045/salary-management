@@ -96,3 +96,16 @@ test('people paid more than 40% from the median of their job title and country a
     { id: 6, name: 'Paid 1401', amount: 1401, percentFromMedian: 40.1, ...group },
   ])
 })
+
+test('a group of fewer than 5 is marked as too small to compare, and nobody in it is listed', async () => {
+  await addGroup('India', [1000, 1000, 1000, 9000])
+  await addGroup('Japan', [1000, 1000, 1000, 1000, 9000])
+
+  const india = await get('/job-titles?country=India')
+  const japan = await get('/job-titles?country=Japan')
+  const far = await get('/far-from-median')
+
+  expect(india.body).toMatchObject([{ people: 4, tooSmallToCompare: true }])
+  expect(japan.body).toMatchObject([{ people: 5, tooSmallToCompare: false }])
+  expect(far.body).toMatchObject([{ country: 'Japan', amount: 9000 }])
+})
