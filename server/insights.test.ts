@@ -1,0 +1,48 @@
+import { sql } from 'drizzle-orm'
+import request from 'supertest'
+import { beforeAll, beforeEach, expect, test } from 'vitest'
+import { createTestDatabase, type TestDatabase } from '../test/database.ts'
+import { addPerson } from '../test/people.ts'
+import { createApp } from './app.ts'
+import { salaries } from './schema.ts'
+
+let db: TestDatabase
+
+beforeAll(async () => {
+  db = await createTestDatabase()
+})
+
+beforeEach(async () => {
+  await db.execute(sql`truncate employees, salaries restart identity`)
+})
+
+const get = (address: string) => request(createApp({ db, today: () => '2026-07-01' })).get(`/api/insights${address}`)
+
+test('each country shows its people, median, average and total, in its own currency', async () => {
+  await addPerson(db, { country: 'Japan' }, 7_000_000)
+  await addPerson(db, { country: 'India' }, 100)
+  await addPerson(db, { country: 'India' }, 200)
+  await addPerson(db, { country: 'India' }, 301)
+  await addPerson(db, { country: 'India' }, 1000)
+
+  const { status, body } = await get('/countries')
+
+  expect(status).toBe(200)
+  // Halves are rounded up to a whole minor unit: the median is 250.5 and the average is 400.25.
+  expect(body).toEqual([
+    { country: 'India', currency: 'INR', people: 4, median: 251, average: 400, total: 1601 },
+    { country: 'Japan', currency: 'JPY', people: 1, median: 7_000_000, average: 7_000_000, total: 7_000_000 },
+  ])
+})
+
+test('the figures use the salary that counts today, not an old, planned or cancelled one', async () => {
+  const employeeId = await addPerson(db, { country: 'India' }, 100)
+  const entry = { employeeId, currency: 'INR', reason: 'Raise' }
+  await db.insert(salaries).values([
+    { ...entry, amount: 200, effectiveDate: '2026-06-01' },
+    { ...entry, amount: 300, effectiveDate: '2026-06-15', cancelled: true },
+    { ...entry, amount: 400, effectiveDate: '2026-12-01' },
+  ])
+
+  expect((await get('/countries')).body).toMatchObject([{ people: 1, median: 200, total: 200 }])
+})

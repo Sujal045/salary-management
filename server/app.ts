@@ -3,6 +3,7 @@ import express from 'express'
 import type { Database } from './employee-repository.ts'
 import { employeeRoutes } from './employee-routes.ts'
 import { handleUnexpectedError } from './errors.ts'
+import { insightRoutes } from './insight-routes.ts'
 
 const builtPage = path.join(import.meta.dirname, '../dist')
 
@@ -22,6 +23,7 @@ export function createApp({ db, today, webFolder = builtPage }: AppOptions) {
   })
 
   app.use('/api/employees', employeeRoutes(db, today))
+  app.use('/api/insights', insightRoutes(db, today))
 
   app.use('/api', (_request, response) => {
     response.status(404).json({ message: 'Not found' })
