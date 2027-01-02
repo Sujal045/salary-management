@@ -80,3 +80,19 @@ Moments where the author changed a suggestion, made a real choice, or something 
 >   no statistics yet. It worked out the salaries again for each person
 > - **I decided:** Work out each person's current salary once per query and reuse it, so the query stays fast whether or not PostgreSQL has up-to-date statistics.
 > - **Checked by:** timing it on the sample data with and without statistics. After the change, both take about 0.1 seconds
+
+## Employee pages
+
+> **One rule written twice**
+> - **Asked:** a salary history that says which entry is current, planned, past, corrected or cancelled
+> - **AI gave:** code that worked out the current salary a second time in TypeScript, although we had agreed that one query
+>   decides it
+> - **I decided:** Keep the database query as the single source of truth for determining the current salary. Duplicating the same logic in TypeScript could lead to inconsistent results if the business rules change in the future.
+> - **Checked by:** reading the code against `docs/trade-offs.md`. It now uses the query's answer, and the same test passes
+
+> **Buttons without an outline**
+> - **Asked:** links that look like buttons, such as "Edit details" and "Next"
+> - **AI gave:** two border styles that cancelled each other, so the buttons looked like plain text. Every test passed, because
+>   the tests do not load the styles
+> - **I decided:** Use the shared Button component for these links, because it keeps only one of two clashing styles, and check the buttons visually. Functional tests alone cannot guarantee that UI elements appear as intended.
+> - **Checked by:** pictures of the running pages, before and after the change
