@@ -38,11 +38,12 @@ export async function addSalary(db: Database, salary: typeof salaries.$inferInse
 /** Cancels every salary that starts after the date. Gives those that counted, without the ones corrected before. */
 export async function cancelSalariesAfter(db: Database, employeeId: number, date: string) {
   const counting = await listCountingSalaries(db, employeeId)
-  await db
+  const cancelled = await db
     .update(salaries)
     .set({ cancelled: true })
     .where(and(eq(salaries.employeeId, employeeId), gt(salaries.effectiveDate, date)))
-  return counting.filter((salary) => salary.effectiveDate > date)
+    .returning()
+  return cancelled.filter((salary) => counting.some(({ id }) => id === salary.id))
 }
 
 /** Every entry of one employee, the newest first. Corrected and cancelled entries are included. */
