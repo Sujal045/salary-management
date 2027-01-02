@@ -142,3 +142,12 @@
   their old salary.
 - **Cost:** HR can't plan a return. "Today" is the date in UTC, so in Japan a return can be recorded from 9 in the morning.
 - **Change it when:** HR needs to plan returns. The list, the employee's page and every insight then have to use that column.
+
+## The server asks about a large change
+
+- **Alternative:** the page compares the two salaries and warns, and the server saves whatever it gets.
+- **Why:** the rule is in one place, and nothing that uses the API can skip it. The server also knows which salary applies on
+  the chosen date, which is not always the current one.
+- **Cost:** HR sees the question only after pressing Save. Correcting a typing mistake is often a large change too, so it also
+  has to be confirmed.
+- **Change it when:** ACME wants another limit, or a second person to approve large changes.

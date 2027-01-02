@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { parseAmount } from '../shared/money.ts'
 import { checkInput, line } from './check-input.ts'
+import { confirmedSchema } from './large-change.ts'
 
 // Dates are text such as "2026-04-01", so comparing them as text puts them in the right order.
 type Employee = { currency: string; joinedOn: string; leavingDate?: string | null }
@@ -39,6 +40,7 @@ function salaryChangeSchema(employee: Employee) {
         `The last day of this employee is ${employee.leavingDate}. Enter that date or an earlier one.`,
       ),
     reason: line('Enter a reason.').min(1, 'Enter a reason.'),
+    confirmed: confirmedSchema,
   })
 }
 

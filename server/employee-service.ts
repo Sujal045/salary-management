@@ -11,6 +11,7 @@ import {
   updateEmployee,
   type Database,
 } from './employee-repository.ts'
+import { askAboutLargeChange } from './large-change.ts'
 import { nextSalaryAfter } from './next-salary.ts'
 import { checkSalaryChange } from './salary-change.ts'
 import { addSalary, findCurrentSalary, listCountingSalaries, listSalaries } from './salary-repository.ts'
@@ -93,7 +94,10 @@ export async function changeDetails(
   })
 }
 
-/** Adds a salary entry. Gives the next salary that still applies after it, such as a raise planned for later. */
+/**
+ * Adds a salary entry, once HR has confirmed a large change. Gives the next salary that still applies after it, such as a
+ * raise planned for later.
+ */
 export async function changeSalary(db: Database, id: string, input: unknown, today: string) {
   const employee = await loadEmployee(db, id, today)
   if (!employee) return undefined
@@ -102,7 +106,11 @@ export async function changeSalary(db: Database, id: string, input: unknown, tod
   const checked = checkSalaryChange(input, { ...employee, currency })
   if (!checked.ok) return checked
 
-  const change = checked.value
+  const { confirmed, ...change } = checked.value
+  const replaced = await findCurrentSalary(db, employee.id, change.effectiveDate)
+  const question = askAboutLargeChange(replaced, change.amount)
+  if (question && !confirmed) return { ok: false as const, problems: [question] }
+
   await addSalary(db, { ...change, currency, employeeId: employee.id })
   const nextSalary = nextSalaryAfter(change.effectiveDate, await listCountingSalaries(db, employee.id))
   return { ok: true as const, value: { nextSalary: nextSalary ?? null } }
