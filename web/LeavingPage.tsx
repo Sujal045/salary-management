@@ -18,6 +18,7 @@ export function LeavingPage() {
     <>
       <h1 className="text-2xl font-semibold">Last day of {employee.name}</h1>
       <LeavingForm employee={employee} />
+      {employee.leavingDate && <RemoveLastDay employee={employee} />}
     </>
   )
 }
@@ -46,6 +47,29 @@ function LeavingForm({ employee }: { employee: EmployeeDetails }) {
           Save
         </Button>
       </div>
+    </form>
+  )
+}
+
+function RemoveLastDay({ employee }: { employee: EmployeeDetails }) {
+  const navigate = useNavigate()
+  const notice = 'The last day is removed. Salary changes that it cancelled stay cancelled.'
+  const { formProps, problemOf, message, isSaving } = useForm(
+    'DELETE',
+    `/api/employees/${employee.id}/leaving-date`,
+    () => navigate(`/employees/${employee.id}`, { state: { notice } }),
+  )
+
+  return (
+    <form {...formProps} className="mt-8 max-w-md">
+      <h2 className="text-lg font-semibold">Recorded by mistake?</h2>
+      <p className="mb-3 text-sm text-muted-foreground">
+        Remove the last day if {employee.name} is not leaving. Salary changes that it cancelled stay cancelled.
+      </p>
+      {message && <ErrorMessage message={problemOf('email') ?? message} />}
+      <Button type="submit" variant="outline" disabled={isSaving}>
+        Remove last day
+      </Button>
     </form>
   )
 }

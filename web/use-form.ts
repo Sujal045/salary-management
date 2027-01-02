@@ -3,7 +3,11 @@ import type { Problem } from '../server/check-input.ts'
 import { callApi } from './api.ts'
 
 /** Sends a form to the API. When the answer lists mistakes, it gives them by field and moves to the first one. */
-export function useForm<T>(method: 'POST' | 'PUT', address: string, onSaved: (value: T) => void | Promise<void>) {
+export function useForm<T>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  address: string,
+  onSaved: (value: T) => void | Promise<void>,
+) {
   const ref = useRef<HTMLFormElement>(null)
   const [problems, setProblems] = useState<Problem[]>([])
   const [message, setMessage] = useState('')
