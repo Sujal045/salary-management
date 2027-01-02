@@ -1,0 +1,40 @@
+import { sql } from 'drizzle-orm'
+import request from 'supertest'
+import { beforeAll, beforeEach, expect, test } from 'vitest'
+import { createTestDatabase, type TestDatabase } from '../test/database.ts'
+import { addPerson } from '../test/people.ts'
+import { createApp } from './app.ts'
+import { salaries } from './schema.ts'
+
+let db: TestDatabase
+
+beforeAll(async () => {
+  db = await createTestDatabase()
+})
+
+beforeEach(async () => {
+  await db.execute(sql`truncate employees, salaries restart identity`)
+})
+
+const api = () => request(createApp({ db, today: () => '2026-07-01' }))
+const addRaise = (employeeId: number, effectiveDate: string, amount: number) =>
+  db.insert(salaries).values({ employeeId, effectiveDate, amount, currency: 'INR', reason: 'Raise' })
+
+test('a last day is recorded, and only the raises after it are cancelled', async () => {
+  const id = await addPerson(db)
+  await addRaise(id, '2026-09-30', 6_000_000)
+  await addRaise(id, '2026-10-01', 70_000_000) // a typing mistake
+  await addRaise(id, '2026-10-01', 7_000_000) // its correction
+  const someoneElse = await addPerson(db)
+  await addRaise(someoneElse, '2026-10-01', 8_000_000)
+
+  const { status, body } = await api().put(`/api/employees/${id}/leaving-date`).send({ leavingDate: '2026-09-30' })
+
+  expect(status).toBe(200)
+  expect(body).toMatchObject({ cancelledSalaries: [{ effectiveDate: '2026-10-01', amount: 7_000_000 }] })
+  const leaver = (await api().get(`/api/employees/${id}`)).body
+  expect(leaver).toMatchObject({ leavingDate: '2026-09-30', hasLeft: false })
+  const statuses = leaver.salaries.map((salary: { status: string }) => salary.status)
+  expect(statuses).toEqual(['cancelled', 'cancelled', 'planned', 'current'])
+  expect((await api().get(`/api/employees/${someoneElse}`)).body.salaries[0].status).toBe('planned')
+})
