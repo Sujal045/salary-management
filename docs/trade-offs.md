@@ -79,3 +79,11 @@
   which is out of scope.
 - **Cost:** the total is not what left the bank this year. Someone who joined last week counts for a full year.
 - **Change it when:** finance needs the real cost of a past period.
+
+## US dollars use fixed rates kept in the code
+
+- **Alternatives:** a table of rates in the database, or a service with live rates.
+- **Why:** the figures change only when pay changes, and every dollar figure comes with the date of its rates. They are the
+  European Central Bank's rates of 31 December 2026, kept in `shared/rates.ts` exactly as published.
+- **Cost:** new rates need a deploy, and the dollar figures drift from today's value until then.
+- **Change it when:** HR wants to update the rates, or to compare years at the rates of each year.

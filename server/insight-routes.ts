@@ -1,14 +1,13 @@
 import { Router } from 'express'
 import type { Database } from './employee-repository.ts'
-import { payByCountry } from './insight-repository.ts'
-import { findPaidFarFromMedian, findPayByJobTitle } from './insight-service.ts'
+import { findPaidFarFromMedian, findPayByCountry, findPayByJobTitle } from './insight-service.ts'
 import { sendChecked } from './send-checked.ts'
 
 export function insightRoutes(db: Database, today: () => string) {
   const routes = Router()
 
   routes.get('/countries', async (_request, response) => {
-    response.json(await payByCountry(db, today()))
+    response.json(await findPayByCountry(db, today()))
   })
 
   routes.get('/job-titles', async (request, response) => {
