@@ -46,6 +46,14 @@ export async function cancelSalariesAfter(db: Database, employeeId: number, date
   return cancelled.filter((salary) => counting.some(({ id }) => id === salary.id))
 }
 
+/** Cancels every entry for one date. An entry that was corrected before would count again if only the latest was cancelled. */
+export async function cancelSalariesOn(db: Database, employeeId: number, date: string) {
+  await db
+    .update(salaries)
+    .set({ cancelled: true })
+    .where(and(eq(salaries.employeeId, employeeId), eq(salaries.effectiveDate, date)))
+}
+
 /** Every entry of one employee, the newest first. Corrected and cancelled entries are included. */
 export function listSalaries(db: Database, employeeId: number) {
   return db

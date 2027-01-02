@@ -14,7 +14,13 @@ import {
 import { askAboutLargeChange } from './large-change.ts'
 import { nextSalaryAfter } from './next-salary.ts'
 import { checkSalaryChange } from './salary-change.ts'
-import { addSalary, findCurrentSalary, listCountingSalaries, listSalaries } from './salary-repository.ts'
+import {
+  addSalary,
+  cancelSalariesOn,
+  findCurrentSalary,
+  listCountingSalaries,
+  listSalaries,
+} from './salary-repository.ts'
 
 const pageSize = 25
 
@@ -117,6 +123,20 @@ export async function changeSalary(db: Database, id: string, input: unknown, tod
 }
 
 export type SavedSalary = Extract<Awaited<ReturnType<typeof changeSalary>>, { ok: true }>['value']
+
+/** Cancels a raise that has not started yet. It stays in the history, marked as cancelled. */
+export async function cancelSalary(db: Database, id: string, salaryId: string, today: string) {
+  const employee = await getEmployee(db, id, today)
+  if (!employee) return undefined
+
+  const salary = employee.salaries.find((entry) => String(entry.id) === salaryId)
+  if (salary?.status !== 'planned') {
+    return { ok: false as const, problems: [{ field: 'salary', message: 'Only a planned raise can be cancelled.' }] }
+  }
+
+  await cancelSalariesOn(db, employee.id, salary.effectiveDate)
+  return { ok: true as const, value: { id: salary.id } }
+}
 
 /** When there are mistakes already, looks up the email too, so that HR sees every mistake at once. */
 async function addEmailProblem(

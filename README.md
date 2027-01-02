@@ -66,6 +66,7 @@ npm run dev:web
 | `POST /api/employees` | Adds an employee with a starting salary |
 | `PUT /api/employees/:id` | Changes the details, but not the country or the salaries |
 | `POST /api/employees/:id/salaries` | Changes the salary from a date, and gives the next raise that still applies. A change of more than 20% needs `"confirmed": "yes"` |
+| `POST /api/employees/:id/salaries/:salaryId/cancel` | Cancels a raise that has not started yet. It stays in the history |
 | `PUT /api/employees/:id/leaving-date` | Records the last day at work, and gives the raises it cancels |
 | `DELETE /api/employees/:id/leaving-date` | Removes a last day recorded by mistake. Cancelled raises stay cancelled |
 | `POST /api/employees/:id/return` | Records that someone came back, with a new salary from that day. A large change is confirmed in the same way |

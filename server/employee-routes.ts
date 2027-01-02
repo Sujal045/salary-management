@@ -1,7 +1,14 @@
 import { Router, type Response } from 'express'
 import type { Checked } from './check-input.ts'
 import type { Database } from './employee-repository.ts'
-import { changeDetails, changeSalary, createEmployee, findEmployees, getEmployee } from './employee-service.ts'
+import {
+  cancelSalary,
+  changeDetails,
+  changeSalary,
+  createEmployee,
+  findEmployees,
+  getEmployee,
+} from './employee-service.ts'
 import { recordLeaving, recordReturn, removeLeaving } from './leaving-service.ts'
 import { sendChecked } from './send-checked.ts'
 
@@ -28,6 +35,10 @@ export function employeeRoutes(db: Database, today: () => string) {
 
   routes.post('/:id/salaries', async (request, response) => {
     sendFound(response.status(201), await changeSalary(db, request.params.id, request.body ?? {}, today()))
+  })
+
+  routes.post('/:id/salaries/:salaryId/cancel', async (request, response) => {
+    sendFound(response, await cancelSalary(db, request.params.id, request.params.salaryId, today()))
   })
 
   routes.put('/:id/leaving-date', async (request, response) => {
