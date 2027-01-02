@@ -4,6 +4,7 @@ import type { EmployeeList } from '../server/employee-service.ts'
 import { Badge } from './components/ui/badge.tsx'
 import { buttonVariants } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
+import { EmployeeSearch } from './EmployeeSearch.tsx'
 import { useApi } from './use-api.ts'
 
 const pageSize = 25
@@ -11,14 +12,20 @@ const pageSize = 25
 export function EmployeeListPage() {
   // The page and the API use the same names in the address, so it can be passed on as it is.
   const list = useApi<EmployeeList>(`/api/employees${useLocation().search}`)
-  if (!list) return null
 
   return (
     <>
       <h1 className="text-2xl font-semibold">Employees</h1>
-      <p className="my-4">{list.total.toLocaleString('en')} employees</p>
-      <EmployeeTable employees={list.employees} />
-      <PageLinks total={list.total} />
+      <EmployeeSearch />
+      {list && (
+        <>
+          <p className="my-4">
+            {list.total.toLocaleString('en')} {list.total === 1 ? 'employee' : 'employees'}
+          </p>
+          <EmployeeTable employees={list.employees} />
+          <PageLinks total={list.total} />
+        </>
+      )}
     </>
   )
 }
