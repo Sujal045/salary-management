@@ -3,6 +3,7 @@ import { ChangeSalaryPage } from './ChangeSalaryPage.tsx'
 import { EditEmployeePage } from './EditEmployeePage.tsx'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
 import { EmployeePage } from './EmployeePage.tsx'
+import { InsightsPage } from './InsightsPage.tsx'
 import { NewEmployeePage } from './NewEmployeePage.tsx'
 
 export function App() {
@@ -26,6 +27,7 @@ export function App() {
           <Route path="/employees/:id" element={<EmployeePage />} />
           <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
           <Route path="/employees/:id/salary" element={<ChangeSalaryPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
