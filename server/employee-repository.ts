@@ -1,6 +1,6 @@
 import { and, eq, getTableColumns, ilike, isNull, ne, or, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
-import { cancelSalariesAfter, currentSalaries } from './salary-repository.ts'
+import { addSalary, cancelSalariesAfter, currentSalaries } from './salary-repository.ts'
 import { employees, salaries } from './schema.ts'
 
 /** The live database, the one inside the tests, or a transaction on either. */
@@ -41,6 +41,14 @@ export function setLeavingDate(db: Database, id: number, leavingDate: string) {
   return db.transaction(async (tx) => {
     await updateEmployee(tx, id, { leavingDate })
     return cancelSalariesAfter(tx, id, leavingDate)
+  })
+}
+
+/** Removes the last day at work, and adds the salary from the day the person came back. */
+export function saveReturn(db: Database, id: number, salary: NewSalary) {
+  return db.transaction(async (tx) => {
+    await updateEmployee(tx, id, { leavingDate: null })
+    await addSalary(tx, { ...salary, employeeId: id })
   })
 }
 
