@@ -19,7 +19,7 @@ test('a salary is changed from the page of the employee, after correcting a mist
   openPage('/employees/7')
 
   await userEvent.click(await screen.findByRole('link', { name: 'Change salary' }))
-  await screen.findByText('Current salary: INR\u00a060,000.00, from 1 Jun 2026')
+  await screen.findByText('Current salary: INR 60,000.00, from 1 Jun 2026')
   const amount = screen.getByLabelText<HTMLInputElement>('New salary')
   await userEvent.type(amount, '65,000')
   await userEvent.type(screen.getByLabelText('Starts on'), '2026-07-01')

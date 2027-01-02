@@ -111,3 +111,11 @@
   lines, and ignores a slow answer to an old search.
 - **Cost:** nothing is kept between pages, so going back to the list loads it again.
 - **Change it when:** several parts of one page need the same data, or loading again becomes noticeable.
+
+## A salary is changed on its own page
+
+- **Alternative:** a window over the employee's page, so that the salary history stays in view.
+- **Why:** it works like adding and editing, has its own address, and needs no new component. The current salary is shown above
+  the form.
+- **Cost:** HR has to go back to see the older entries.
+- **Change it when:** HR often needs the history while typing a new salary.

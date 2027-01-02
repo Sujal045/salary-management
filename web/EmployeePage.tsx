@@ -18,9 +18,14 @@ export function EmployeePage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{employee.name}</h1>
         {employee.hasLeft && <Badge variant="secondary">Left</Badge>}
-        <Button asChild variant="outline" className="ml-auto">
-          <Link to={`/employees/${id}/edit`}>Edit details</Link>
-        </Button>
+        <div className="ml-auto flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link to={`/employees/${id}/edit`}>Edit details</Link>
+          </Button>
+          <Button asChild>
+            <Link to={`/employees/${id}/salary`}>Change salary</Link>
+          </Button>
+        </div>
       </div>
       <Details employee={employee} />
       <h2 className="mt-8 mb-2 text-lg font-semibold">Salary history</h2>

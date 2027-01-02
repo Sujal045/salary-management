@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes } from 'react-router'
+import { ChangeSalaryPage } from './ChangeSalaryPage.tsx'
 import { EditEmployeePage } from './EditEmployeePage.tsx'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
 import { EmployeePage } from './EmployeePage.tsx'
@@ -24,6 +25,7 @@ export function App() {
           <Route path="/employees/new" element={<NewEmployeePage />} />
           <Route path="/employees/:id" element={<EmployeePage />} />
           <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
+          <Route path="/employees/:id/salary" element={<ChangeSalaryPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
