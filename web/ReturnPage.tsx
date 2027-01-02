@@ -2,10 +2,10 @@ import { useNavigate, useParams } from 'react-router'
 import { countries } from '../shared/lists.ts'
 import { formatMoney } from '../shared/money.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
-import { Button } from './components/ui/button.tsx'
 import { formatDate } from './format-date.ts'
 import { TextField } from './FormField.tsx'
-import { ErrorMessage, NotLoaded } from './Messages.tsx'
+import { NotLoaded } from './Messages.tsx'
+import { SaveSalary } from './SaveSalary.tsx'
 import { useApi } from './use-api.ts'
 import { useForm } from './use-form.ts'
 
@@ -49,13 +49,8 @@ function ReturnForm({ employee }: { employee: EmployeeDetails }) {
         hint={`Yearly, before tax, in ${countries[employee.country]}`}
         problem={problemOf('amount')}
       />
-      <div>
-        {/* The email is not on this page, so a problem with it is shown here. */}
-        {message && <ErrorMessage message={problemOf('email') ?? message} />}
-        <Button type="submit" disabled={isSaving}>
-          Save
-        </Button>
-      </div>
+      {/* The email is not on this page, so a problem with it is shown here. */}
+      <SaveSalary question={problemOf('confirmed')} message={problemOf('email') ?? message} isSaving={isSaving} />
     </form>
   )
 }
