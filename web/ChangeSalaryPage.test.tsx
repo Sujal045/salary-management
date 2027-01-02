@@ -38,3 +38,23 @@ test('a salary is changed from the page of the employee, after correcting a mist
   const sent = fetch.mock.calls.filter(([, options]) => options?.method === 'POST')[1][1]!
   expect(JSON.parse(String(sent.body))).toEqual({ amount: '65000', effectiveDate: '2026-07-01', reason: 'Promotion' })
 })
+
+test('after saving, the new entry is in the history, and HR is told about a later raise that still applies', async () => {
+  const [plannedRaise, ...earlier] = ashaDetails.salaries
+  const added = { ...plannedRaise, id: 6, effectiveDate: '2026-11-01', amount: 6_600_000, reason: 'Promotion' }
+  const saved = { ...ashaDetails, salaries: [plannedRaise, added, ...earlier] }
+  let current = ashaDetails
+  fakeApi({
+    'GET /api/employees/7': () => Response.json(current),
+    'POST /api/employees/7/salaries': () => {
+      current = saved
+      return Response.json({ nextSalary: plannedRaise }, { status: 201 })
+    },
+  })
+  openPage('/employees/7/salary')
+  await userEvent.type(await screen.findByLabelText('New salary'), '66000')
+  await save()
+
+  await screen.findByRole('cell', { name: 'Promotion' })
+  expect(screen.queryByText('The salary is saved. A later change still applies: INR 70,000.00 from 1 Dec 2026.')).not.toBeNull()
+})
