@@ -19,9 +19,14 @@ function lastDaySchema(joinedOn: string) {
   })
 }
 
-function returnSchema(currency: string) {
+function returnSchema(currency: string, lastDay: string | null, today: string) {
   return z.object({
-    returnDate: z.iso.date('Enter the first day back at work, such as 2026-09-30.'),
+    returnDate: z.iso
+      .date({ error: 'Enter the first day back at work, such as 2026-09-30.', abort: true })
+      .refine(() => lastDay, 'This employee has no last day, so they can’t come back.')
+      .refine((date) => !lastDay || date > lastDay, `The last day of this employee is ${lastDay}. Enter a later date.`)
+      // Recording it removes the last day. Before the return, the person would count as working here, with their old salary.
+      .refine((date) => date <= today, 'Enter today’s date or an earlier one. A return is recorded once it has happened.'),
     amount: amountSchema(currency),
   })
 }
@@ -55,7 +60,7 @@ export async function recordReturn(db: Database, id: string, input: unknown, tod
   if (!employee) return undefined
 
   const currency = countries[employee.country]
-  const checked = checkInput(returnSchema(currency), input)
+  const checked = checkInput(returnSchema(currency, employee.leavingDate, today), input)
   if (!checked.ok) return checked
 
   const { returnDate, amount } = checked.value

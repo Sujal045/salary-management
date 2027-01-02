@@ -134,3 +134,11 @@
 - **Why:** a wrong date is an easy mistake. Recording a return instead would add a salary change that never happened.
 - **Cost:** the raises it cancelled stay cancelled, so HR adds them again. The app does not keep who cancelled them or why.
 - **Change it when:** HR often has to add raises again.
+
+## A return is recorded once it has happened
+
+- **Alternative:** a return date that can be in the future, in its own column.
+- **Why:** recording a return removes the last day. With a future date, the person would count in every figure from today, with
+  their old salary.
+- **Cost:** HR can't plan a return. "Today" is the date in UTC, so in Japan a return can be recorded from 9 in the morning.
+- **Change it when:** HR needs to plan returns. The list, the employee's page and every insight then have to use that column.

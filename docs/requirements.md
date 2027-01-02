@@ -21,7 +21,7 @@ ACME's HR team manages salaries for 10,000 employees in several countries in Exc
 - Salary records are never overwritten. To correct one, add another for the same date; the latest entry counts.
 - If a change is added before a planned raise, HR is told that the raise still applies.
 - A leaver counts up to and including their last day. Raises planned after it are cancelled.
-- Someone who comes back keeps their record and gets a new salary from the return date.
+- Someone who comes back keeps their record and gets a new salary from the return date, recorded on that day or later.
 - Country cannot be changed. A move is recorded as leaving, then a new record, which can use the same email.
 - Countries are compared in USD, using fixed rates with their date shown.
 
@@ -41,6 +41,7 @@ ACME's HR team manages salaries for 10,000 employees in several countries in Exc
 - If two people edit the same employee's details at once, the last save wins. Salary changes are never lost this way.
 - Past job titles and departments, and the time between leaving and coming back, are not kept.
 - Countries, departments and job titles are fixed lists that HR cannot edit in the app.
+- A return cannot be recorded ahead of time.
 - A joining date cannot be moved past the first salary entry, because entries are never changed.
 
 **To confirm with ACME:** the 20% and 40% limits, full-time yearly salaries, USD, and leaving CSV import for later.
