@@ -1,7 +1,13 @@
 import { z } from 'zod'
-import { checkInput } from './check-input.ts'
+import { checkInput, type Problem } from './check-input.ts'
 import { setLeavingDate, updateEmployee, type Database } from './employee-repository.ts'
-import { loadEmployee } from './employee-service.ts'
+import { loadEmployee, saveUnlessEmailInUse } from './employee-service.ts'
+
+// Someone who left can share their email with a current employee, for example after moving to another country.
+const emailInUseAgain: Problem = {
+  field: 'email',
+  message: 'A current employee uses the same email. Change one of the two emails first.',
+}
 
 function lastDaySchema(joinedOn: string) {
   return z.object({
@@ -28,6 +34,8 @@ export async function removeLeaving(db: Database, id: string, today: string) {
   const employee = await loadEmployee(db, id, today)
   if (!employee) return undefined
 
-  await updateEmployee(db, employee.id, { leavingDate: null })
-  return { ok: true as const, value: { id: employee.id } }
+  return saveUnlessEmailInUse(async () => {
+    await updateEmployee(db, employee.id, { leavingDate: null })
+    return { id: employee.id }
+  }, emailInUseAgain)
 }

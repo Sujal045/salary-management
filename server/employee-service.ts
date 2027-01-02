@@ -123,11 +123,11 @@ async function addEmailProblem(
 }
 
 /** Saves, and lets the database decide about the email. That also works when two people save at the same moment. */
-async function saveUnlessEmailInUse<T>(save: () => Promise<T>): Promise<Checked<T>> {
+export async function saveUnlessEmailInUse<T>(save: () => Promise<T>, problem = emailInUse): Promise<Checked<T>> {
   try {
     return { ok: true, value: await save() }
   } catch (error) {
-    if (isEmailConflict(error)) return { ok: false, problems: [emailInUse] }
+    if (isEmailConflict(error)) return { ok: false, problems: [problem] }
     throw error
   }
 }
