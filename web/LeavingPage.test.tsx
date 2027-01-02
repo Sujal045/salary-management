@@ -22,3 +22,25 @@ test('a last day is recorded from the page of the employee, and HR is told which
   const sent = fetch.mock.calls.find(([, options]) => options?.method === 'PUT')![1]!
   expect(JSON.parse(String(sent.body))).toEqual({ leavingDate: '2026-11-30' })
 })
+
+const ashaLeft = { ...ashaDetails, leavingDate: '2026-06-30', hasLeft: true }
+const emailTaken = 'A current employee uses the same email. Change one of the two emails first.'
+const refused = () =>
+  Response.json({ message: 'Wrong', problems: [{ field: 'email', message: emailTaken }] }, { status: 400 })
+
+test('a last day recorded by mistake is removed, unless the server gives a reason not to', async () => {
+  const answers = [refused(), Response.json({ id: 7 })]
+  fakeApi({
+    'GET /api/employees/7': () => Response.json(ashaLeft),
+    'DELETE /api/employees/7/leaving-date': () => answers.shift()!,
+  })
+  openPage('/employees/7')
+
+  await click('link', 'Change last day')
+  expect((await screen.findByLabelText<HTMLInputElement>('Last day at work')).value).toBe('2026-06-30')
+  await click('button', 'Remove last day')
+  await screen.findByText(emailTaken)
+
+  await click('button', 'Remove last day')
+  await screen.findByText('The last day is removed. Salary changes that it cancelled stay cancelled.')
+})
