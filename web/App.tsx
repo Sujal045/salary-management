@@ -6,6 +6,7 @@ import { EmployeePage } from './EmployeePage.tsx'
 import { InsightsPage } from './InsightsPage.tsx'
 import { LeavingPage } from './LeavingPage.tsx'
 import { NewEmployeePage } from './NewEmployeePage.tsx'
+import { ReturnPage } from './ReturnPage.tsx'
 
 export function App() {
   return (
@@ -33,6 +34,7 @@ export function App() {
           <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
           <Route path="/employees/:id/salary" element={<ChangeSalaryPage />} />
           <Route path="/employees/:id/leaving" element={<LeavingPage />} />
+          <Route path="/employees/:id/return" element={<ReturnPage />} />
           <Route path="/insights" element={<InsightsPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>

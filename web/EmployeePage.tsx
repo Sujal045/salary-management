@@ -26,6 +26,11 @@ export function EmployeePage() {
           <Button asChild variant="outline">
             <Link to={`/employees/${id}/leaving`}>{employee.leavingDate ? 'Change last day' : 'Record last day'}</Link>
           </Button>
+          {employee.hasLeft && (
+            <Button asChild variant="outline">
+              <Link to={`/employees/${id}/return`}>Record return</Link>
+            </Button>
+          )}
           <Button asChild>
             <Link to={`/employees/${id}/salary`}>Change salary</Link>
           </Button>
