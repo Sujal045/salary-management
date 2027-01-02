@@ -22,6 +22,7 @@ export function App() {
           <Route path="/employees/new" element={<NewEmployeePage />} />
           <Route path="/employees/:id" element={<EmployeePage />} />
           <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
+          <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
     </>

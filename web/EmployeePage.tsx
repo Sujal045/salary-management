@@ -5,12 +5,13 @@ import { Badge } from './components/ui/badge.tsx'
 import { buttonVariants } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
 import { formatDate } from './format-date.ts'
+import { NotLoaded } from './Messages.tsx'
 import { useApi } from './use-api.ts'
 
 export function EmployeePage() {
   const { id } = useParams()
-  const employee = useApi<EmployeeDetails>(`/api/employees/${id}`)
-  if (!employee) return null
+  const { data: employee, message } = useApi<EmployeeDetails>(`/api/employees/${id}`)
+  if (!employee) return <NotLoaded message={message} />
 
   return (
     <>

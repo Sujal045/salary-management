@@ -5,13 +5,14 @@ import { Badge } from './components/ui/badge.tsx'
 import { buttonVariants } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
 import { EmployeeSearch } from './EmployeeSearch.tsx'
+import { NotLoaded } from './Messages.tsx'
 import { useApi } from './use-api.ts'
 
 const pageSize = 25
 
 export function EmployeeListPage() {
   // The page and the API use the same names in the address, so it can be passed on as it is.
-  const list = useApi<EmployeeList>(`/api/employees${useLocation().search}`)
+  const { data: list, message, isLoading } = useApi<EmployeeList>(`/api/employees${useLocation().search}`)
 
   return (
     <>
@@ -22,16 +23,23 @@ export function EmployeeListPage() {
         </Link>
       </div>
       <EmployeeSearch />
-      {list && (
-        <>
-          <p className="my-4">
-            {list.total.toLocaleString('en')} {list.total === 1 ? 'employee' : 'employees'}
-          </p>
-          <EmployeeTable employees={list.employees} />
-          <PageLinks total={list.total} />
-        </>
-      )}
+      {list ? <Results list={list} isLoading={isLoading} /> : <NotLoaded message={message} />}
     </>
+  )
+}
+
+function Results({ list, isLoading }: { list: EmployeeList; isLoading: boolean }) {
+  if (list.total === 0) return <p>No employees match this search.</p>
+
+  return (
+    // While a new search loads, the old results stay, but fade.
+    <div aria-busy={isLoading} className={isLoading ? 'opacity-50' : ''}>
+      <p className="my-4">
+        {list.total.toLocaleString('en')} {list.total === 1 ? 'employee' : 'employees'}
+      </p>
+      <EmployeeTable employees={list.employees} />
+      <PageLinks total={list.total} />
+    </div>
   )
 }
 

@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router'
 import { countries, departments, jobTitles } from '../shared/lists.ts'
 import type { Problem } from '../server/check-input.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
+import { callApi } from './api.ts'
 import { Button } from './components/ui/button.tsx'
 import { ChoiceField, TextField } from './FormField.tsx'
+import { ErrorMessage } from './Messages.tsx'
 
 /** Adds an employee, or changes the details of the given one. */
 export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
@@ -12,6 +14,7 @@ export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
   const form = useRef<HTMLFormElement>(null)
   const [country, setCountry] = useState(employee?.country ?? '')
   const [problems, setProblems] = useState<Problem[]>([])
+  const [message, setMessage] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
@@ -24,14 +27,17 @@ export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
 
     setIsSaving(true)
     const headers = { 'Content-Type': 'application/json' }
-    const response = employee
-      ? await fetch(`/api/employees/${employee.id}`, { method: 'PUT', headers, body })
-      : await fetch('/api/employees', { method: 'POST', headers, body })
-    const answer = await response.json()
+    const answer = employee
+      ? await callApi<{ id: number }>(`/api/employees/${employee.id}`, { method: 'PUT', headers, body })
+      : await callApi<{ id: number }>('/api/employees', { method: 'POST', headers, body })
     setIsSaving(false)
 
-    if (response.ok) await navigate(`/employees/${answer.id}`)
-    else setProblems(answer.problems)
+    if (answer.ok) {
+      await navigate(`/employees/${answer.value.id}`)
+    } else {
+      setProblems(answer.problems)
+      setMessage(answer.message)
+    }
   }
 
   const problemOf = (field: string) => problems.find((problem) => problem.field === field)?.message
@@ -96,6 +102,7 @@ export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
         />
       )}
       <div className="sm:col-span-2">
+        {message && <ErrorMessage message={message} />}
         <Button type="submit" disabled={isSaving}>
           Save
         </Button>
