@@ -23,6 +23,9 @@ export function EmployeePage() {
           <Button asChild variant="outline">
             <Link to={`/employees/${id}/edit`}>Edit details</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link to={`/employees/${id}/leaving`}>{employee.leavingDate ? 'Change last day' : 'Record last day'}</Link>
+          </Button>
           <Button asChild>
             <Link to={`/employees/${id}/salary`}>Change salary</Link>
           </Button>

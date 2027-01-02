@@ -43,6 +43,8 @@ export async function recordLeaving(db: Database, id: string, input: unknown, to
   return { ok: true as const, value: { cancelledSalaries } }
 }
 
+export type SavedLeaving = Extract<Awaited<ReturnType<typeof recordLeaving>>, { ok: true }>['value']
+
 /** Removes a last day that was recorded by mistake. The raises it cancelled stay cancelled. */
 export async function removeLeaving(db: Database, id: string, today: string) {
   const employee = await loadEmployee(db, id, today)
