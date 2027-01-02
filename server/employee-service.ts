@@ -55,7 +55,13 @@ export async function getEmployee(db: Database, id: string, today: string) {
     return entry.effectiveDate > today ? 'planned' : 'past'
   }
 
-  return { ...employee, currentSalary, salaries: entries.map((entry) => ({ ...entry, status: statusOf(entry) })) }
+  // Someone who joins next month has a planned starting salary. Without it they would have no salary.
+  const firstSalaryOn = entries.findLast((entry) => !entry.cancelled)?.effectiveDate
+  const salaries = entries.map((entry) => {
+    const status = statusOf(entry)
+    return { ...entry, status, canCancel: status === 'planned' && entry.effectiveDate !== firstSalaryOn }
+  })
+  return { ...employee, currentSalary, salaries }
 }
 
 export type EmployeeDetails = NonNullable<Awaited<ReturnType<typeof getEmployee>>>
@@ -130,8 +136,9 @@ export async function cancelSalary(db: Database, id: string, salaryId: string, t
   if (!employee) return undefined
 
   const salary = employee.salaries.find((entry) => String(entry.id) === salaryId)
-  if (salary?.status !== 'planned') {
-    return { ok: false as const, problems: [{ field: 'salary', message: 'Only a planned raise can be cancelled.' }] }
+  if (!salary?.canCancel) {
+    const message = 'Only a planned raise can be cancelled, not a starting salary.'
+    return { ok: false as const, problems: [{ field: 'salary', message }] }
   }
 
   await cancelSalariesOn(db, employee.id, salary.effectiveDate)
