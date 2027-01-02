@@ -32,11 +32,11 @@ export function PayTable(props: { labelledBy: string; groupedBy: string; childre
 export function PayRow({ name, pay, inDollars, isSmallGroup }: PayRowProps) {
   return (
     <TableRow>
-      <TableCell>{name}</TableCell>
-      <TableCell className="text-right tabular-nums">
-        {pay.people.toLocaleString('en')}
+      <TableCell>
+        {name}
         {isSmallGroup && <> <Badge variant="outline">Small group</Badge></>}
       </TableCell>
+      <TableCell className="text-right tabular-nums">{pay.people.toLocaleString('en')}</TableCell>
       <MoneyCell amount={pay.median} currency={pay.currency} dollars={inDollars?.median} />
       <MoneyCell amount={pay.average} currency={pay.currency} dollars={inDollars?.average} />
       <MoneyCell amount={pay.total} currency={pay.currency} dollars={inDollars?.total} />
