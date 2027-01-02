@@ -1,15 +1,23 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
 
 export function App() {
   return (
-    <main>
-      <h1>Employee Salary Management</h1>
-      <p>This is a demo with made-up data. Anyone can see and change it, so do not enter real names or salaries.</p>
-      <Routes>
-        <Route path="/" element={<Navigate to="/employees" replace />} />
-        <Route path="/employees" element={<EmployeeListPage />} />
-      </Routes>
-    </main>
+    <>
+      <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+        This is a demo with made-up data. Anyone can see and change it, so do not enter real names or salaries.
+      </p>
+      <header className="border-b px-4 py-3">
+        <Link className="mx-auto block max-w-6xl font-semibold" to="/employees">
+          Employee Salary Management
+        </Link>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        <Routes>
+          <Route path="/" element={<Navigate to="/employees" replace />} />
+          <Route path="/employees" element={<EmployeeListPage />} />
+        </Routes>
+      </main>
+    </>
   )
 }
