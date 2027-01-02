@@ -80,3 +80,16 @@ test('a last day is not removed while a current employee uses the same email', a
   expect(status).toBe(400)
   expect(body.problems).toEqual([emailTaken])
 })
+
+test('a salary can start on the last day, but not after it', async () => {
+  const id = await addPerson(db, { leavingDate: '2026-09-30' })
+  const changeSalary = (effectiveDate: string) =>
+    api().post(`/api/employees/${id}/salaries`).send({ amount: '60000', effectiveDate, reason: 'Raise' })
+
+  const { status, body } = await changeSalary('2026-10-01')
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([
+    { field: 'effectiveDate', message: 'The last day of this employee is 2026-09-30. Enter that date or an earlier one.' },
+  ])
+  expect((await changeSalary('2026-09-30')).status).toBe(201)
+})
