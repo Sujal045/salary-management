@@ -7,7 +7,8 @@ organization pays people. It replaces a set of Excel files.
 the first visit can take about a minute. All the data is made up.
 
 The scope is in [docs/requirements.md](docs/requirements.md), and the main choices are in
-[docs/trade-offs.md](docs/trade-offs.md).
+[docs/trade-offs.md](docs/trade-offs.md). How fast it is with 10,000 employees is in
+[docs/performance.md](docs/performance.md).
 
 ## Set up the database
 

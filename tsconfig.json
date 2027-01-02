@@ -14,5 +14,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["sample-data", "server", "shared", "test", "web", "*.config.ts"]
+  "include": ["measure", "sample-data", "server", "shared", "test", "web", "*.config.ts"]
 }
