@@ -1,51 +1,25 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { countries, departments, jobTitles } from '../shared/lists.ts'
-import type { Problem } from '../server/check-input.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
-import { callApi } from './api.ts'
 import { Button } from './components/ui/button.tsx'
 import { ChoiceField, TextField } from './FormField.tsx'
 import { ErrorMessage } from './Messages.tsx'
+import { useForm } from './use-form.ts'
 
 /** Adds an employee, or changes the details of the given one. */
 export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
   const navigate = useNavigate()
-  const form = useRef<HTMLFormElement>(null)
   const [country, setCountry] = useState(employee?.country ?? '')
-  const [problems, setProblems] = useState<Problem[]>([])
-  const [message, setMessage] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-
-  useEffect(() => {
-    form.current!.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
-  }, [problems])
-
-  async function save(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const body = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))
-
-    setIsSaving(true)
-    const headers = { 'Content-Type': 'application/json' }
-    const answer = employee
-      ? await callApi<{ id: number }>(`/api/employees/${employee.id}`, { method: 'PUT', headers, body })
-      : await callApi<{ id: number }>('/api/employees', { method: 'POST', headers, body })
-    setIsSaving(false)
-
-    if (answer.ok) {
-      await navigate(`/employees/${answer.value.id}`)
-    } else {
-      setProblems(answer.problems)
-      setMessage(answer.message)
-    }
-  }
-
-  const problemOf = (field: string) => problems.find((problem) => problem.field === field)?.message
+  const { formProps, problemOf, message, isSaving } = useForm<{ id: number }>(
+    employee ? 'PUT' : 'POST',
+    employee ? `/api/employees/${employee.id}` : '/api/employees',
+    ({ id }) => navigate(`/employees/${id}`),
+  )
   const currency = countries[country]
 
   return (
-    // noValidate: the server checks everything and reports all mistakes at once. The browser would show one at a time.
-    <form ref={form} noValidate onSubmit={save} className="mt-4 grid max-w-2xl gap-4 sm:grid-cols-2">
+    <form {...formProps} className="mt-4 grid max-w-2xl gap-4 sm:grid-cols-2">
       <TextField label="Name" name="name" defaultValue={employee?.name} problem={problemOf('name')} />
       <TextField label="Email" name="email" type="email" defaultValue={employee?.email} problem={problemOf('email')} />
       {employee ? (

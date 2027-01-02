@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { countries } from '../shared/lists.ts'
 import { formatMoney } from '../shared/money.ts'
-import type { Problem } from '../server/check-input.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
-import { callApi } from './api.ts'
 import { Button } from './components/ui/button.tsx'
 import { formatDate } from './format-date.ts'
 import { TextField } from './FormField.tsx'
 import { ErrorMessage, NotLoaded } from './Messages.tsx'
 import { useApi } from './use-api.ts'
+import { useForm } from './use-form.ts'
 
 export function ChangeSalaryPage() {
   const { id } = useParams()
@@ -32,36 +30,12 @@ export function ChangeSalaryPage() {
 
 function SalaryForm({ employee }: { employee: EmployeeDetails }) {
   const navigate = useNavigate()
-  const form = useRef<HTMLFormElement>(null)
-  const [problems, setProblems] = useState<Problem[]>([])
-  const [message, setMessage] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
-
-  useEffect(() => {
-    form.current!.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
-  }, [problems])
-
-  async function save(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const body = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))
-
-    setIsSaving(true)
-    const headers = { 'Content-Type': 'application/json' }
-    const answer = await callApi(`/api/employees/${employee.id}/salaries`, { method: 'POST', headers, body })
-    setIsSaving(false)
-
-    if (answer.ok) {
-      await navigate(`/employees/${employee.id}`)
-    } else {
-      setProblems(answer.problems)
-      setMessage(answer.message)
-    }
-  }
-
-  const problemOf = (field: string) => problems.find((problem) => problem.field === field)?.message
+  const { formProps, problemOf, message, isSaving } = useForm('POST', `/api/employees/${employee.id}/salaries`, () =>
+    navigate(`/employees/${employee.id}`),
+  )
 
   return (
-    <form ref={form} noValidate onSubmit={save} className="mt-4 grid max-w-md gap-4">
+    <form {...formProps} className="mt-4 grid max-w-md gap-4">
       <TextField
         label="New salary"
         name="amount"
