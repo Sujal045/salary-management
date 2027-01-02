@@ -1,0 +1,37 @@
+import { count, eq, sql } from 'drizzle-orm'
+import type { Database } from './employee-repository.ts'
+import { currentSalaries } from './salary-repository.ts'
+import { employees } from './schema.ts'
+
+/** Everyone the figures are about, with the salary that counts today. */
+function paidPeople(db: Database, today: string) {
+  const current = currentSalaries(db, today)
+  return db
+    .select({
+      country: employees.country,
+      currency: current.currency,
+      amount: current.amount,
+    })
+    .from(employees)
+    .innerJoin(current, eq(current.employeeId, employees.id))
+    .as('paid_people')
+}
+
+/** The figures for one group of people who are paid in the same currency, in whole minor units. */
+function payFigures({ amount }: ReturnType<typeof paidPeople>) {
+  return {
+    people: count(),
+    median: sql`round(percentile_cont(0.5) within group (order by ${amount})::numeric)`.mapWith(Number),
+    average: sql`round(avg(${amount}))`.mapWith(Number),
+    total: sql`sum(${amount})`.mapWith(Number),
+  }
+}
+
+export function payByCountry(db: Database, today: string) {
+  const paid = paidPeople(db, today)
+  return db
+    .select({ country: paid.country, currency: paid.currency, ...payFigures(paid) })
+    .from(paid)
+    .groupBy(paid.country, paid.currency)
+    .orderBy(paid.country)
+}

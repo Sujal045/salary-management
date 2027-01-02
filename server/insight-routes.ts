@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import type { Database } from './employee-repository.ts'
+import { payByCountry } from './insight-repository.ts'
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function insightRoutes(db: Database, today: () => string) {
   const routes = Router()
 
-  routes.get('/countries', (_request, response) => {
-    response.json([])
+  routes.get('/countries', async (_request, response) => {
+    response.json(await payByCountry(db, today()))
   })
 
   return routes
