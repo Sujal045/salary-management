@@ -65,3 +65,18 @@ test('a wrong last day can be changed or removed, and the raises it cancelled st
   expect(body).toMatchObject({ leavingDate: null, hasLeft: false, currentSalary: { amount: 5_000_000 } })
   expect(body.salaries[0]).toMatchObject({ amount: 6_000_000, status: 'cancelled' })
 })
+
+const emailTaken = {
+  field: 'email',
+  message: 'A current employee uses the same email. Change one of the two emails first.',
+}
+
+test('a last day is not removed while a current employee uses the same email', async () => {
+  const id = await addPerson(db, { email: 'asha@example.com', leavingDate: '2026-06-30' })
+  await addPerson(db, { email: 'Asha@example.com' })
+
+  const { status, body } = await api().delete(`/api/employees/${id}/leaving-date`)
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([emailTaken])
+})
