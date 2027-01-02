@@ -133,6 +133,6 @@ async function saveUnlessEmailInUse<T>(save: () => Promise<T>): Promise<Checked<
 }
 
 /** Finds an employee by the id in a web address, which can be any text. */
-async function loadEmployee(db: Database, id: string, today: string) {
+export async function loadEmployee(db: Database, id: string, today: string) {
   return /^\d{1,9}$/.test(id) ? findEmployee(db, Number(id), today) : undefined
 }

@@ -1,6 +1,6 @@
 import { and, eq, getTableColumns, ilike, isNull, ne, or, sql } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
-import { currentSalaries } from './salary-repository.ts'
+import { cancelSalariesAfter, currentSalaries } from './salary-repository.ts'
 import { employees, salaries } from './schema.ts'
 
 /** The live database, the one inside the tests, or a transaction on either. */
@@ -34,6 +34,14 @@ export async function findEmployee(db: Database, id: number, today: string) {
 
 export async function updateEmployee(db: Database, id: number, details: Partial<NewEmployee>) {
   await db.update(employees).set(details).where(eq(employees.id, id))
+}
+
+/** Saves the last day at work, and cancels the salaries that would start after it. Gives the cancelled ones. */
+export function setLeavingDate(db: Database, id: number, leavingDate: string) {
+  return db.transaction(async (tx) => {
+    await updateEmployee(tx, id, { leavingDate })
+    return cancelSalariesAfter(tx, id, leavingDate)
+  })
 }
 
 /** Says whether a current employee, other than the given one, uses this email. Capital letters make no difference. */

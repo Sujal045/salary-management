@@ -1,4 +1,4 @@
-import { and, desc, eq, lte } from 'drizzle-orm'
+import { and, desc, eq, gt, lte } from 'drizzle-orm'
 import type { Database } from './employee-repository.ts'
 import { salaries } from './schema.ts'
 
@@ -33,6 +33,16 @@ export function listCountingSalaries(db: Database, employeeId: number) {
 
 export async function addSalary(db: Database, salary: typeof salaries.$inferInsert) {
   await db.insert(salaries).values(salary)
+}
+
+/** Cancels every salary that starts after the date. Gives those that counted, without the ones corrected before. */
+export async function cancelSalariesAfter(db: Database, employeeId: number, date: string) {
+  const counting = await listCountingSalaries(db, employeeId)
+  await db
+    .update(salaries)
+    .set({ cancelled: true })
+    .where(and(eq(salaries.employeeId, employeeId), gt(salaries.effectiveDate, date)))
+  return counting.filter((salary) => salary.effectiveDate > date)
 }
 
 /** Every entry of one employee, the newest first. Corrected and cancelled entries are included. */
