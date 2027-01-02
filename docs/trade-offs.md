@@ -103,3 +103,11 @@
 - **Cost:** more code in the repository, which we did not write, and long class names. We copied only the components we use,
   and left out the generator's font, animations and extra colours. Another component is copied in by hand.
 - **Change it when:** ACME has its own design system.
+
+## The pages load data with our own small function
+
+- **Alternative:** TanStack Query, a library that also keeps answers and refreshes them.
+- **Why:** each page loads one thing when it opens, and always wants the newest version. `web/use-api.ts` does that in about 30
+  lines, and ignores a slow answer to an old search.
+- **Cost:** nothing is kept between pages, so going back to the list loads it again.
+- **Change it when:** several parts of one page need the same data, or loading again becomes noticeable.
