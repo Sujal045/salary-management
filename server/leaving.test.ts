@@ -93,3 +93,17 @@ test('a salary can start on the last day, but not after it', async () => {
   ])
   expect((await changeSalary('2026-09-30')).status).toBe(201)
 })
+
+test('someone who comes back keeps their history, and gets a new salary from the return date', async () => {
+  const id = await addPerson(db, { leavingDate: '2026-03-31' })
+
+  const { status } = await api().post(`/api/employees/${id}/return`).send({ returnDate: '2026-07-01', amount: '65000' })
+
+  expect(status).toBe(201)
+  const { body } = await api().get(`/api/employees/${id}`)
+  expect(body).toMatchObject({ leavingDate: null, hasLeft: false, joinedOn: '2026-01-01' })
+  expect(body.salaries).toMatchObject([
+    { effectiveDate: '2026-07-01', amount: 6_500_000, currency: 'INR', reason: 'Came back', status: 'current' },
+    { effectiveDate: '2026-01-01', amount: 5_000_000, reason: 'Starting salary', status: 'past' },
+  ])
+})
