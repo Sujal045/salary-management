@@ -77,3 +77,22 @@ test.each(['', '?country=Atlantis'])('pay by job title needs a country from the 
   expect(status).toBe(400)
   expect(body.problems).toEqual([{ field: 'country', message: 'Choose a country from the list.' }])
 })
+
+async function addGroup(country: string, amounts: number[]) {
+  for (const amount of amounts) await addPerson(db, { name: `Paid ${amount}`, country }, amount)
+}
+
+test('people paid more than 40% from the median of their job title and country are listed, furthest first', async () => {
+  // The median is 1000, so 600 and 1400 are exactly 40% away and are not listed.
+  await addGroup('India', [1000, 1000, 1000, 600, 1400, 1401, 300])
+  await addGroup('Japan', [10, 10, 10, 10, 10])
+
+  const { status, body } = await get('/far-from-median')
+
+  expect(status).toBe(200)
+  const group = { country: 'India', jobTitle: 'Software Engineer', currency: 'INR', median: 1000 }
+  expect(body).toEqual([
+    { id: 7, name: 'Paid 300', amount: 300, percentFromMedian: -70, ...group },
+    { id: 6, name: 'Paid 1401', amount: 1401, percentFromMedian: 40.1, ...group },
+  ])
+})
