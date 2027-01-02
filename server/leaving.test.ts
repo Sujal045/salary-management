@@ -38,3 +38,15 @@ test('a last day is recorded, and only the raises after it are cancelled', async
   expect(statuses).toEqual(['cancelled', 'cancelled', 'planned', 'current'])
   expect((await api().get(`/api/employees/${someoneElse}`)).body.salaries[0].status).toBe('planned')
 })
+
+test('the last day can be the joining date, but not before it', async () => {
+  const id = await addPerson(db, { joinedOn: '2026-01-15' })
+  const saveLastDay = (leavingDate: string) => api().put(`/api/employees/${id}/leaving-date`).send({ leavingDate })
+
+  const { status, body } = await saveLastDay('2026-01-14')
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([
+    { field: 'leavingDate', message: 'This employee joined on 2026-01-15. Enter that date or a later one.' },
+  ])
+  expect((await saveLastDay('2026-01-15')).status).toBe(200)
+})
