@@ -87,3 +87,10 @@
   European Central Bank's rates of 31 December 2026, kept in `shared/rates.ts` exactly as published.
 - **Cost:** new rates need a deploy, and the dollar figures drift from today's value until then.
 - **Change it when:** HR wants to update the rates, or to compare years at the rates of each year.
+
+## Every page and search has its own address
+
+- **Alternative:** keep the open page and the search in memory, without a library.
+- **Why:** reload, the back button and a shared link all show the same page and the same search.
+- **Cost:** one more library, React Router.
+- **Change it when:** the app becomes a single screen.
