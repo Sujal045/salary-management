@@ -33,7 +33,7 @@ function SalaryForm({ employee }: { employee: EmployeeDetails }) {
   const { formProps, problemOf, message, isSaving } = useForm<SavedSalary>(
     'POST',
     `/api/employees/${employee.id}/salaries`,
-    (saved) => navigate(`/employees/${employee.id}`, { state: saved }),
+    (saved) => navigate(`/employees/${employee.id}`, { state: { notice: noticeOf(saved) } }),
   )
 
   return (
@@ -55,4 +55,11 @@ function SalaryForm({ employee }: { employee: EmployeeDetails }) {
       </div>
     </form>
   )
+}
+
+function noticeOf({ nextSalary }: SavedSalary) {
+  if (!nextSalary) return 'The salary is saved.'
+
+  const { amount, currency, effectiveDate } = nextSalary
+  return `The salary is saved. A later change still applies: ${formatMoney(amount, currency)} from ${formatDate(effectiveDate)}.`
 }

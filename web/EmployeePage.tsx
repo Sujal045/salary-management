@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router'
 import { formatMoney } from '../shared/money.ts'
-import type { EmployeeDetails, SavedSalary } from '../server/employee-service.ts'
+import type { EmployeeDetails } from '../server/employee-service.ts'
 import { Badge } from './components/ui/badge.tsx'
 import { Button } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
@@ -10,7 +10,7 @@ import { useApi } from './use-api.ts'
 
 export function EmployeePage() {
   const { id } = useParams()
-  const saved: SavedSalary | null = useLocation().state // sent by the salary page after saving
+  const notice: string | undefined = useLocation().state?.notice // what another page has just saved
   const { data: employee, message } = useApi<EmployeeDetails>(`/api/employees/${id}`)
   if (!employee) return <NotLoaded message={message} />
 
@@ -28,22 +28,16 @@ export function EmployeePage() {
           </Button>
         </div>
       </div>
-      {saved && <SalarySaved nextSalary={saved.nextSalary} />}
+      {notice && (
+        <p role="status" className="my-4 rounded-lg border bg-muted px-4 py-3">
+          {notice}
+        </p>
+      )}
       <Details employee={employee} />
       <h2 className="mt-8 mb-2 text-lg font-semibold">Salary history</h2>
       <p className="text-sm text-muted-foreground">Yearly, before tax, for full-time hours.</p>
       <SalaryHistory salaries={employee.salaries} />
     </>
-  )
-}
-
-function SalarySaved({ nextSalary }: SavedSalary) {
-  return (
-    <p role="status" className="my-4 rounded-lg border bg-muted px-4 py-3">
-      The salary is saved.
-      {nextSalary &&
-        ` A later change still applies: ${formatMoney(nextSalary.amount, nextSalary.currency)} from ${formatDate(nextSalary.effectiveDate)}.`}
-    </p>
   )
 }
 
