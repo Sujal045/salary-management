@@ -112,3 +112,12 @@ Moments where the author changed a suggestion, made a real choice, or something 
 >   not look at that field
 > - **I decided:** Return the updated state of cancelled raises after saving to ensure consistency between the API response and the database. Extend the test to verify the cancellation status explicitly.
 > - **Checked by:** reading the answer of the running app. The test now checks the field, and failed before the fix
+
+## Ready to submit
+
+> **No way back inside the app**
+> - **Asked:** a Back button, after using the app and needing the browser's own button
+> - **AI gave:** pages with no way back except the menu. It then offered two options: return to the page HR came from, or always
+>   go to the page above
+> - **I decided:** Return to the page HR came from, so that search results are not lost. Always going to the full list would mean searching again among 10,000 employees.
+> - **Checked by:** a test that goes back to the same search, and trying it from Insights and from a shared link
