@@ -7,7 +7,7 @@ const wrongPage = 'Enter a page number from 1.'
 
 const wrongEmail = 'Enter an email address, such as name@example.com.'
 export const email = line(wrongEmail).pipe(z.email(wrongEmail))
-const country = z.enum(Object.keys(countries), 'Choose a country from the list.')
+export const country = z.enum(Object.keys(countries), 'Choose a country from the list.')
 const department = z.enum(departments, 'Choose a department from the list.')
 const jobTitle = z.enum(jobTitles, 'Choose a job title from the list.')
 

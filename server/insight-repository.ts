@@ -9,6 +9,7 @@ function paidPeople(db: Database, today: string) {
   return db
     .select({
       country: employees.country,
+      jobTitle: employees.jobTitle,
       currency: current.currency,
       amount: current.amount,
     })
@@ -35,4 +36,14 @@ export function payByCountry(db: Database, today: string) {
     .from(paid)
     .groupBy(paid.country, paid.currency)
     .orderBy(paid.country)
+}
+
+export function payByJobTitle(db: Database, country: string, today: string) {
+  const paid = paidPeople(db, today)
+  return db
+    .select({ jobTitle: paid.jobTitle, currency: paid.currency, ...payFigures(paid) })
+    .from(paid)
+    .where(eq(paid.country, country))
+    .groupBy(paid.jobTitle, paid.currency)
+    .orderBy(paid.jobTitle)
 }
