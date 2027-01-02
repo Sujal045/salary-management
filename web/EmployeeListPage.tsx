@@ -2,7 +2,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { formatMoney } from '../shared/money.ts'
 import type { EmployeeList } from '../server/employee-service.ts'
 import { Badge } from './components/ui/badge.tsx'
-import { buttonVariants } from './components/ui/button.tsx'
+import { Button } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
 import { EmployeeSearch } from './EmployeeSearch.tsx'
 import { NotLoaded } from './Messages.tsx'
@@ -16,11 +16,11 @@ export function EmployeeListPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Employees</h1>
-        <Link className={buttonVariants()} to="/employees/new">
-          Add employee
-        </Link>
+        <Button asChild>
+          <Link to="/employees/new">Add employee</Link>
+        </Button>
       </div>
       <EmployeeSearch />
       {list ? <Results list={list} isLoading={isLoading} /> : <NotLoaded message={message} />}
@@ -93,17 +93,17 @@ function PageLinks({ total }: { total: number }) {
   return (
     <nav aria-label="Pages" className="my-4 flex items-center gap-4">
       {page > 1 && (
-        <Link className={buttonVariants({ variant: 'outline' })} to={linkTo(page - 1)}>
-          Previous
-        </Link>
+        <Button asChild variant="outline">
+          <Link to={linkTo(page - 1)}>Previous</Link>
+        </Button>
       )}
       <span>
         Page {page} of {lastPage}
       </span>
       {page < lastPage && (
-        <Link className={buttonVariants({ variant: 'outline' })} to={linkTo(page + 1)}>
-          Next
-        </Link>
+        <Button asChild variant="outline">
+          <Link to={linkTo(page + 1)}>Next</Link>
+        </Button>
       )}
     </nav>
   )

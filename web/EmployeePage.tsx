@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { formatMoney } from '../shared/money.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
 import { Badge } from './components/ui/badge.tsx'
-import { buttonVariants } from './components/ui/button.tsx'
+import { Button } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
 import { formatDate } from './format-date.ts'
 import { NotLoaded } from './Messages.tsx'
@@ -15,12 +15,12 @@ export function EmployeePage() {
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{employee.name}</h1>
         {employee.hasLeft && <Badge variant="secondary">Left</Badge>}
-        <Link className={buttonVariants({ variant: 'outline', className: 'ml-auto' })} to={`/employees/${id}/edit`}>
-          Edit details
-        </Link>
+        <Button asChild variant="outline" className="ml-auto">
+          <Link to={`/employees/${id}/edit`}>Edit details</Link>
+        </Button>
       </div>
       <Details employee={employee} />
       <h2 className="mt-8 mb-2 text-lg font-semibold">Salary history</h2>

@@ -10,10 +10,12 @@ export function App() {
       <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
         This is a demo with made-up data. Anyone can see and change it, so do not enter real names or salaries.
       </p>
-      <header className="border-b px-4 py-3">
-        <Link className="mx-auto block max-w-6xl font-semibold" to="/employees">
-          Employee Salary Management
-        </Link>
+      <header className="border-b py-3">
+        <div className="mx-auto max-w-6xl px-4">
+          <Link className="font-semibold" to="/employees">
+            Employee Salary Management
+          </Link>
+        </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Routes>
