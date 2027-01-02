@@ -96,3 +96,19 @@ Moments where the author changed a suggestion, made a real choice, or something 
 >   the tests do not load the styles
 > - **I decided:** Use the shared Button component for these links, because it keeps only one of two clashing styles, and check the buttons visually. Functional tests alone cannot guarantee that UI elements appear as intended.
 > - **Checked by:** pictures of the running pages, before and after the change
+
+## Leavers
+
+> **A return that has not happened yet**
+> - **Asked:** someone who comes back keeps their record, and gets a new salary from the return date
+> - **AI gave:** two options, after noticing that a future return date would count the person from today with their old salary:
+>   allow only today or earlier, or store the return date and use it in every list and insight
+> - **I decided:** Allow only today or past dates for employee returns. Supporting future returns would introduce additional complexity in employee status, salary calculations and reporting, which is unnecessary for the current scope.
+> - **Checked by:** tests that refuse a future date, and the insight figures before leaving, after leaving and after the return
+
+> **Cancelled raises shown as not cancelled**
+> - **Asked:** tell HR which raises are cancelled when a last day is recorded
+> - **AI gave:** an API answer that read the raises before cancelling them, so each one said `"cancelled": false`. The test did
+>   not look at that field
+> - **I decided:** Return the updated state of cancelled raises after saving to ensure consistency between the API response and the database. Extend the test to verify the cancellation status explicitly.
+> - **Checked by:** reading the answer of the running app. The test now checks the field, and failed before the fix
