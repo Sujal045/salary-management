@@ -17,7 +17,7 @@ import { addSalary, findCurrentSalary, listCountingSalaries, listSalaries } from
 
 const pageSize = 25
 
-type EmployeeList = Awaited<ReturnType<typeof listEmployees>>
+export type EmployeeList = Awaited<ReturnType<typeof listEmployees>>
 
 /** One page of the employees that match, with the salary that counts today. */
 export async function findEmployees(db: Database, query: unknown, today: string): Promise<Checked<EmployeeList>> {
