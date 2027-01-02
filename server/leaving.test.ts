@@ -107,3 +107,16 @@ test('someone who comes back keeps their history, and gets a new salary from the
     { effectiveDate: '2026-01-01', amount: 5_000_000, reason: 'Starting salary', status: 'past' },
   ])
 })
+
+test.each([
+  ['2026-03-31', '2026-03-31', 'The last day of this employee is 2026-03-31. Enter a later date.'],
+  ['2026-03-31', '2026-07-02', 'Enter today’s date or an earlier one. A return is recorded once it has happened.'],
+  [null, '2026-07-01', 'This employee has no last day, so they can’t come back.'],
+])('with last day %s, a return on %s is refused', async (leavingDate, returnDate, message) => {
+  const id = await addPerson(db, { leavingDate })
+
+  const { status, body } = await api().post(`/api/employees/${id}/return`).send({ returnDate, amount: '65000' })
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([{ field: 'returnDate', message }])
+})
