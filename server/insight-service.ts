@@ -4,20 +4,24 @@ import { country } from './employee-input.ts'
 import type { Database } from './employee-repository.ts'
 import { paidFarFromMedian, payByJobTitle } from './insight-repository.ts'
 
-// The limit in docs/requirements.md, to confirm with ACME.
-const farFromMedianPercent = 40
+// The limits in docs/requirements.md, to confirm with ACME. In a smaller group, one person moves the median too much.
+const limits = { percent: 40, smallestGroup: 5 }
 
-type JobTitlePay = Awaited<ReturnType<typeof payByJobTitle>>
+type JobTitlePay = Awaited<ReturnType<typeof payByJobTitle>>[number] & { tooSmallToCompare: boolean }
 
 /** Pay for each job title in one country. Across countries the amounts would be in different currencies. */
-export async function findPayByJobTitle(db: Database, query: unknown, today: string): Promise<Checked<JobTitlePay>> {
+export async function findPayByJobTitle(db: Database, query: unknown, today: string): Promise<Checked<JobTitlePay[]>> {
   const checked = checkInput(z.object({ country }), query)
   if (!checked.ok) return checked
 
-  return { ok: true, value: await payByJobTitle(db, checked.value.country, today) }
+  const groups = await payByJobTitle(db, checked.value.country, today)
+  return {
+    ok: true,
+    value: groups.map((group) => ({ ...group, tooSmallToCompare: group.people < limits.smallestGroup })),
+  }
 }
 
 /** People whose pay HR may want to look at, compared with others in the same job title and country. */
 export function findPaidFarFromMedian(db: Database, today: string) {
-  return paidFarFromMedian(db, today, { percent: farFromMedianPercent })
+  return paidFarFromMedian(db, today, limits)
 }

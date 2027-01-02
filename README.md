@@ -66,6 +66,9 @@ npm run dev:web
 | `POST /api/employees` | Adds an employee with a starting salary |
 | `PUT /api/employees/:id` | Changes the details, but not the country or the salaries |
 | `POST /api/employees/:id/salaries` | Changes the salary from a date, and gives the next raise that still applies |
+| `GET /api/insights/countries` | People, median, average and yearly total for each country, in its own currency |
+| `GET /api/insights/job-titles?country=Japan` | The same figures for each job title in one country. Groups of fewer than 5 are marked |
+| `GET /api/insights/far-from-median` | People paid more than 40% from the median of their job title and country |
 
 Amounts are sent as text, such as `"50000.50"`, and come back in the smallest unit, such as cents. Mistakes come back with
 status 400 as a list of `problems`, each with its `field` and `message`.

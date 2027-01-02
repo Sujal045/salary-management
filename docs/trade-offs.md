@@ -71,3 +71,11 @@
   so none is lost this way.
 - **Cost:** if it does happen, one person's change to a name or job title disappears without a message.
 - **Change it when:** more than one person uses the app. It needs one extra column and one message.
+
+## "What we pay" is the yearly total of current salaries
+
+- **Alternative:** add up what was really paid in the last 12 months.
+- **Why:** it is easy to explain and to check against the employee list. Real cost needs part-months, and becomes payroll,
+  which is out of scope.
+- **Cost:** the total is not what left the bank this year. Someone who joined last week counts for a full year.
+- **Change it when:** finance needs the real cost of a past period.

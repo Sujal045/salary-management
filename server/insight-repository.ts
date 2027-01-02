@@ -58,14 +58,17 @@ export function payByJobTitle(db: Database, country: string, today: string) {
     .orderBy(paid.jobTitle)
 }
 
+type Limits = { percent: number; smallestGroup: number }
+
 /** People paid more than the given percentage above or below the median of their group, furthest first. */
-export function paidFarFromMedian(db: Database, today: string, limits: { percent: number }) {
+export function paidFarFromMedian(db: Database, today: string, limits: Limits) {
   const paid = paidPeople(db, today)
-  // Same job title and country.
+  // Same job title and country, with enough people to compare.
   const groups = db
     .select({ country: paid.country, jobTitle: paid.jobTitle, median: median(paid).as('median') })
     .from(paid)
     .groupBy(paid.country, paid.jobTitle)
+    .having(gte(count(), limits.smallestGroup))
     .as('groups')
   const percentFromMedian = sql`100 * (${paid.amount} - ${groups.median}) / ${groups.median}`
 
