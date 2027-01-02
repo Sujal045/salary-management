@@ -31,7 +31,7 @@ test('a last day is recorded, and only the raises after it are cancelled', async
   const { status, body } = await api().put(`/api/employees/${id}/leaving-date`).send({ leavingDate: '2026-09-30' })
 
   expect(status).toBe(200)
-  expect(body).toMatchObject({ cancelledSalaries: [{ effectiveDate: '2026-10-01', amount: 7_000_000 }] })
+  expect(body).toMatchObject({ cancelledSalaries: [{ effectiveDate: '2026-10-01', amount: 7_000_000, cancelled: true }] })
   const leaver = (await api().get(`/api/employees/${id}`)).body
   expect(leaver).toMatchObject({ leavingDate: '2026-09-30', hasLeft: false })
   const statuses = leaver.salaries.map((salary: { status: string }) => salary.status)
