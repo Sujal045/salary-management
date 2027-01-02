@@ -2,10 +2,10 @@ import { useNavigate, useParams } from 'react-router'
 import { countries } from '../shared/lists.ts'
 import { formatMoney } from '../shared/money.ts'
 import type { EmployeeDetails, SavedSalary } from '../server/employee-service.ts'
-import { Button } from './components/ui/button.tsx'
 import { formatDate } from './format-date.ts'
 import { TextField } from './FormField.tsx'
-import { ErrorMessage, NotLoaded, Question } from './Messages.tsx'
+import { NotLoaded } from './Messages.tsx'
+import { SaveSalary } from './SaveSalary.tsx'
 import { useApi } from './use-api.ts'
 import { useForm } from './use-form.ts'
 
@@ -36,8 +36,6 @@ function SalaryForm({ employee }: { employee: EmployeeDetails }) {
     (saved) => navigate(`/employees/${employee.id}`, { state: { notice: noticeOf(saved) } }),
   )
 
-  const question = problemOf('confirmed')
-
   return (
     <form {...formProps} className="mt-4 grid max-w-md gap-4">
       <TextField
@@ -49,12 +47,7 @@ function SalaryForm({ employee }: { employee: EmployeeDetails }) {
       />
       <TextField label="Starts on" name="effectiveDate" type="date" problem={problemOf('effectiveDate')} />
       <TextField label="Reason" name="reason" problem={problemOf('reason')} />
-      <div>
-        {question ? <Question text={question} /> : message && <ErrorMessage message={message} />}
-        <Button type="submit" disabled={isSaving} {...(question && { name: 'confirmed', value: 'yes' })}>
-          {question ? 'Save anyway' : 'Save'}
-        </Button>
-      </div>
+      <SaveSalary question={problemOf('confirmed')} message={message} isSaving={isSaving} />
     </form>
   )
 }
