@@ -94,3 +94,12 @@
 - **Why:** reload, the back button and a shared link all show the same page and the same search.
 - **Cost:** one more library, React Router.
 - **Change it when:** the app becomes a single screen.
+
+## The look comes from Tailwind and shadcn/ui
+
+- **Alternative:** our own CSS on plain HTML controls.
+- **Why:** buttons, inputs and tables look finished, and show keyboard focus and mistakes clearly. The component code is copied
+  into `web/components/ui`, so we can change it.
+- **Cost:** more code in the repository, which we did not write, and long class names. We copied only the components we use,
+  and left out the generator's font, animations and extra colours. Another component is copied in by hand.
+- **Change it when:** ACME has its own design system.
