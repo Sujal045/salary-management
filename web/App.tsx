@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
 import { ChangeSalaryPage } from './ChangeSalaryPage.tsx'
 import { EditEmployeePage } from './EditEmployeePage.tsx'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
@@ -13,10 +13,14 @@ export function App() {
         This is a demo with made-up data. Anyone can see and change it, so do not enter real names or salaries.
       </p>
       <header className="border-b py-3">
-        <div className="mx-auto max-w-6xl px-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4">
           <Link className="font-semibold" to="/employees">
             Employee Salary Management
           </Link>
+          <nav aria-label="Main" className="flex gap-4">
+            <MenuLink to="/employees">Employees</MenuLink>
+            <MenuLink to="/insights">Insights</MenuLink>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
@@ -32,5 +36,14 @@ export function App() {
         </Routes>
       </main>
     </>
+  )
+}
+
+/** NavLink marks the current one, for a screen reader too. */
+function MenuLink({ to, children }: { to: string; children: string }) {
+  return (
+    <NavLink className="text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:underline" to={to}>
+      {children}
+    </NavLink>
   )
 }
