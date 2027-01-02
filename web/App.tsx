@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
+import { EmployeePage } from './EmployeePage.tsx'
 
 export function App() {
   return (
@@ -16,6 +17,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/employees" replace />} />
           <Route path="/employees" element={<EmployeeListPage />} />
+          <Route path="/employees/:id" element={<EmployeePage />} />
         </Routes>
       </main>
     </>
