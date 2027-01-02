@@ -120,3 +120,17 @@ test.each([
   expect(status).toBe(400)
   expect(body.problems).toEqual([{ field: 'returnDate', message }])
 })
+
+test('a return is not saved while a current employee uses the same email', async () => {
+  const id = await addPerson(db, { email: 'asha@example.com', leavingDate: '2026-03-31' })
+  await addPerson(db, { email: 'asha@example.com' })
+  const comeBack = (amount: string) => api().post(`/api/employees/${id}/return`).send({ returnDate: '2026-07-01', amount })
+
+  expect((await comeBack('65000')).body.problems).toEqual([emailTaken])
+  expect((await comeBack('0')).body.problems).toEqual([
+    { field: 'amount', message: 'Enter a salary above zero.' },
+    emailTaken,
+  ])
+  const { body } = await api().get(`/api/employees/${id}`)
+  expect(body).toMatchObject({ leavingDate: '2026-03-31', salaries: [{ reason: 'Starting salary' }] })
+})
