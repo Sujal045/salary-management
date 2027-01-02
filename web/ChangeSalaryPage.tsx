@@ -20,7 +20,7 @@ export function ChangeSalaryPage() {
       <h1 className="text-2xl font-semibold">Change the salary of {employee.name}</h1>
       <p className="mt-2">
         {current
-          ? `Current salary: ${formatMoney(current.amount, current.currency)}, from ${formatDate(current.effectiveDate)}`
+          ? `${employee.hasLeft ? 'Last' : 'Current'} salary: ${formatMoney(current.amount, current.currency)}, from ${formatDate(current.effectiveDate)}`
           : 'No current salary yet.'}
       </p>
       <SalaryForm employee={employee} />

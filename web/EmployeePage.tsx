@@ -45,7 +45,7 @@ export function EmployeePage() {
       <Details employee={employee} />
       <h2 className="mt-8 mb-2 text-lg font-semibold">Salary history</h2>
       <p className="text-sm text-muted-foreground">Yearly, before tax, for full-time hours.</p>
-      <SalaryHistory salaries={employee.salaries} onCancelled={reload} />
+      <SalaryHistory employee={employee} onCancelled={reload} />
     </>
   )
 }
@@ -82,9 +82,9 @@ const statusNames = {
   cancelled: 'Cancelled',
 }
 
-type HistoryProps = { salaries: Salary[]; onCancelled: () => void }
+type HistoryProps = { employee: EmployeeDetails; onCancelled: () => void }
 
-function SalaryHistory({ salaries, onCancelled }: HistoryProps) {
+function SalaryHistory({ employee, onCancelled }: HistoryProps) {
   return (
     <Table>
       <TableHeader>
@@ -99,8 +99,9 @@ function SalaryHistory({ salaries, onCancelled }: HistoryProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {salaries.map((salary) => {
+        {employee.salaries.map((salary) => {
           const { id, effectiveDate, amount, currency, status, reason } = salary
+          const statusName = status === 'current' && employee.hasLeft ? 'Last' : statusNames[status]
           const neverCounts = status === 'corrected' || status === 'cancelled'
           return (
             <TableRow key={id} className={neverCounts ? 'text-muted-foreground' : ''}>
@@ -109,7 +110,7 @@ function SalaryHistory({ salaries, onCancelled }: HistoryProps) {
                 {formatMoney(amount, currency)}
               </TableCell>
               <TableCell>
-                <Badge variant={status === 'current' ? 'default' : 'outline'}>{statusNames[status]}</Badge>
+                <Badge variant={status === 'current' ? 'default' : 'outline'}>{statusName}</Badge>
               </TableCell>
               <TableCell className="whitespace-normal">{reason}</TableCell>
               <TableCell className="text-right">
