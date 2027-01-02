@@ -3,10 +3,13 @@ import type { Database } from './employee-repository.ts'
 import { currentSalaries } from './salary-repository.ts'
 import { employees } from './schema.ts'
 
-/** Everyone the figures are about, with the salary that counts today. Nobody has one before they join. */
+/**
+ * Everyone the figures are about, with the salary that counts today. Nobody has one before they join.
+ * It is a WITH query, so PostgreSQL works it out once, even when a query uses it twice.
+ */
 function paidPeople(db: Database, today: string) {
   const current = currentSalaries(db, today)
-  return db
+  const query = db
     .select({
       id: employees.id,
       name: employees.name,
@@ -18,7 +21,8 @@ function paidPeople(db: Database, today: string) {
     .from(employees)
     .innerJoin(current, eq(current.employeeId, employees.id))
     .where(or(isNull(employees.leavingDate), gte(employees.leavingDate, today)))
-    .as('paid_people')
+
+  return db.$with('paid_people').as(query)
 }
 
 type PaidPeople = ReturnType<typeof paidPeople>
@@ -42,6 +46,7 @@ function payFigures(paid: PaidPeople) {
 export function payByCountry(db: Database, today: string) {
   const paid = paidPeople(db, today)
   return db
+    .with(paid)
     .select({ country: paid.country, currency: paid.currency, ...payFigures(paid) })
     .from(paid)
     .groupBy(paid.country, paid.currency)
@@ -51,6 +56,7 @@ export function payByCountry(db: Database, today: string) {
 export function payByJobTitle(db: Database, country: string, today: string) {
   const paid = paidPeople(db, today)
   return db
+    .with(paid)
     .select({ jobTitle: paid.jobTitle, currency: paid.currency, ...payFigures(paid) })
     .from(paid)
     .where(eq(paid.country, country))
@@ -73,6 +79,7 @@ export function paidFarFromMedian(db: Database, today: string, limits: Limits) {
   const percentFromMedian = sql`100 * (${paid.amount} - ${groups.median}) / ${groups.median}`
 
   return db
+    .with(paid)
     .select({
       id: paid.id,
       name: paid.name,
