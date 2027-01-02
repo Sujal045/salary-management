@@ -1,10 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { countries, departments, jobTitles } from '../shared/lists.ts'
 import { Button } from './components/ui/button.tsx'
-import { Input } from './components/ui/input.tsx'
-import { Label } from './components/ui/label.tsx'
-import { NativeSelect, NativeSelectOption } from './components/ui/native-select.tsx'
+import { ChoiceField, TextField } from './FormField.tsx'
 
 /** Puts the search in the address. The list then loads what the address says. */
 export function EmployeeSearch() {
@@ -26,19 +24,14 @@ export function EmployeeSearch() {
 
   function filter(label: string, name: string, choices: string[]) {
     return (
-      <Field label={label} name={name}>
-        <NativeSelect
-          id={name}
-          name={name}
-          value={searchParams.get(name) ?? ''}
-          onChange={(event) => searchFor(event.currentTarget.form!)}
-        >
-          <NativeSelectOption value="">All</NativeSelectOption>
-          {choices.map((choice) => (
-            <NativeSelectOption key={choice}>{choice}</NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      <ChoiceField
+        label={label}
+        name={name}
+        choices={choices}
+        emptyChoice="All"
+        value={searchParams.get(name) ?? ''}
+        onChange={(event) => searchFor(event.currentTarget.form!)}
+      />
     )
   }
 
@@ -51,22 +44,11 @@ export function EmployeeSearch() {
         searchFor(event.currentTarget)
       }}
     >
-      <Field label="Name or email" name="search">
-        <Input ref={searchBox} id="search" name="search" type="search" maxLength={200} defaultValue={search} />
-      </Field>
+      <TextField label="Name or email" name="search" type="search" ref={searchBox} maxLength={200} defaultValue={search} />
       {filter('Country', 'country', Object.keys(countries))}
       {filter('Department', 'department', departments)}
       {filter('Job title', 'jobTitle', jobTitles)}
       <Button type="submit">Search</Button>
     </form>
-  )
-}
-
-function Field({ label, name, children }: { label: string; name: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      {children}
-    </div>
   )
 }

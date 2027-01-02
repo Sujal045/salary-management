@@ -15,7 +15,12 @@ export function EmployeeListPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Employees</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Employees</h1>
+        <Link className={buttonVariants()} to="/employees/new">
+          Add employee
+        </Link>
+      </div>
       <EmployeeSearch />
       {list && (
         <>
