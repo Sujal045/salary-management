@@ -1,5 +1,5 @@
 import { cleanup, render } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { BrowserRouter } from 'react-router'
 import { afterEach, vi } from 'vitest'
 import { App } from '../web/App.tsx'
 
@@ -8,12 +8,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** Opens the app at an address. */
+/** Opens the app at an address, like a link from outside: there is no earlier page to go back to. */
 export function openPage(address: string) {
+  window.history.replaceState(null, '', address)
   render(
-    <MemoryRouter initialEntries={[address]}>
+    <BrowserRouter>
       <App />
-    </MemoryRouter>,
+    </BrowserRouter>,
   )
 }
 
