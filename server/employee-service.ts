@@ -34,10 +34,13 @@ export async function getEmployee(db: Database, id: string, today: string) {
   const employee = await loadEmployee(db, id, today)
   if (!employee) return undefined
 
+  const currentSalary = await findCurrentSalary(db, employee.id, today)
+  const entries = await listSalaries(db, employee.id)
+
   return {
     ...employee,
-    currentSalary: (await findCurrentSalary(db, employee.id, today)) ?? null,
-    salaries: await listSalaries(db, employee.id),
+    currentSalary: currentSalary ?? null,
+    salaries: entries.map((entry) => ({ ...entry, status: statusOf(entry, entries, today) })),
   }
 }
 
@@ -116,6 +119,21 @@ async function saveUnlessEmailInUse<T>(save: () => Promise<T>): Promise<Checked<
     if (isEmailConflict(error)) return { ok: false, problems: [emailInUse] }
     throw error
   }
+}
+
+export type EmployeeDetails = NonNullable<Awaited<ReturnType<typeof getEmployee>>>
+
+type Entry = Awaited<ReturnType<typeof listSalaries>>[number]
+
+/** What one entry means today, given every entry of the same employee, the newest first. */
+function statusOf(entry: Entry, entries: Entry[], today: string) {
+  if (entry.cancelled) return 'cancelled'
+
+  const counting = entries.filter((other) => !other.cancelled)
+  const isLatestForItsDate = counting.find((other) => other.effectiveDate === entry.effectiveDate) === entry
+  if (!isLatestForItsDate) return 'corrected'
+  if (entry.effectiveDate > today) return 'planned'
+  return counting.find((other) => other.effectiveDate <= today) === entry ? 'current' : 'past'
 }
 
 /** Finds an employee by the id in a web address, which can be any text. */
