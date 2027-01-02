@@ -1,17 +1,18 @@
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { formatMoney } from '../shared/money.ts'
 import type { EmployeeDetails } from '../server/employee-service.ts'
 import { Badge } from './components/ui/badge.tsx'
 import { Button } from './components/ui/button.tsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx'
 import { formatDate } from './format-date.ts'
-import { NotLoaded } from './Messages.tsx'
+import { ErrorMessage, NotLoaded } from './Messages.tsx'
 import { useApi } from './use-api.ts'
+import { useForm } from './use-form.ts'
 
 export function EmployeePage() {
   const { id } = useParams()
   const notice: string | undefined = useLocation().state?.notice // what another page has just saved
-  const { data: employee, message } = useApi<EmployeeDetails>(`/api/employees/${id}`)
+  const { data: employee, message, reload } = useApi<EmployeeDetails>(`/api/employees/${id}`)
   if (!employee) return <NotLoaded message={message} />
 
   return (
@@ -44,7 +45,7 @@ export function EmployeePage() {
       <Details employee={employee} />
       <h2 className="mt-8 mb-2 text-lg font-semibold">Salary history</h2>
       <p className="text-sm text-muted-foreground">Yearly, before tax, for full-time hours.</p>
-      <SalaryHistory salaries={employee.salaries} />
+      <SalaryHistory salaries={employee.salaries} onCancelled={reload} />
     </>
   )
 }
@@ -71,6 +72,8 @@ function Details({ employee }: { employee: EmployeeDetails }) {
   )
 }
 
+type Salary = EmployeeDetails['salaries'][number]
+
 const statusNames = {
   planned: 'Planned',
   current: 'Current',
@@ -79,7 +82,9 @@ const statusNames = {
   cancelled: 'Cancelled',
 }
 
-function SalaryHistory({ salaries }: Pick<EmployeeDetails, 'salaries'>) {
+type HistoryProps = { salaries: Salary[]; onCancelled: () => void }
+
+function SalaryHistory({ salaries, onCancelled }: HistoryProps) {
   return (
     <Table>
       <TableHeader>
@@ -88,10 +93,14 @@ function SalaryHistory({ salaries }: Pick<EmployeeDetails, 'salaries'>) {
           <TableHead className="text-right">Salary</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Reason</TableHead>
+          <TableHead>
+            <span className="sr-only">Cancel</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {salaries.map(({ id, effectiveDate, amount, currency, status, reason }) => {
+        {salaries.map((salary) => {
+          const { id, effectiveDate, amount, currency, status, reason } = salary
           const neverCounts = status === 'corrected' || status === 'cancelled'
           return (
             <TableRow key={id} className={neverCounts ? 'text-muted-foreground' : ''}>
@@ -103,10 +112,33 @@ function SalaryHistory({ salaries }: Pick<EmployeeDetails, 'salaries'>) {
                 <Badge variant={status === 'current' ? 'default' : 'outline'}>{statusNames[status]}</Badge>
               </TableCell>
               <TableCell className="whitespace-normal">{reason}</TableCell>
+              <TableCell className="text-right">
+                {salary.canCancel && <CancelRaise salary={salary} onCancelled={onCancelled} />}
+              </TableCell>
             </TableRow>
           )
         })}
       </TableBody>
     </Table>
+  )
+}
+
+function CancelRaise({ salary, onCancelled }: { salary: Salary; onCancelled: () => void }) {
+  const navigate = useNavigate()
+  const page = `/employees/${salary.employeeId}`
+  const from = `from ${formatDate(salary.effectiveDate)}`
+  const { formProps, problemOf, message, isSaving } = useForm('POST', `/api${page}/salaries/${salary.id}/cancel`, () => {
+    onCancelled()
+    // Stays on this page, and replaces what the notice said before.
+    return navigate(page, { replace: true, state: { notice: `The raise ${from} is cancelled.` } })
+  })
+
+  return (
+    <form {...formProps}>
+      {message && <ErrorMessage message={problemOf('salary') ?? message} />}
+      <Button type="submit" variant="outline" size="sm" disabled={isSaving} aria-label={`Cancel raise ${from}`}>
+        Cancel raise
+      </Button>
+    </form>
   )
 }

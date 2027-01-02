@@ -3,9 +3,10 @@ import { callApi } from './api.ts'
 
 type Loaded<T> = { address?: string; data?: T; message?: string }
 
-/** Loads something from the API, and loads it again when the address changes. Until then, the old data stays. */
+/** Loads something from the API. Loads it again when the address changes or on reload(). Until then, the old data stays. */
 export function useApi<T>(address: string) {
   const [loaded, setLoaded] = useState<Loaded<T>>({})
+  const [reloads, setReloads] = useState(0)
 
   useEffect(() => {
     // Without this, a slow answer to an old search could replace the answer to a newer one.
@@ -21,7 +22,12 @@ export function useApi<T>(address: string) {
     void load()
 
     return () => request.abort()
-  }, [address])
+  }, [address, reloads])
 
-  return { data: loaded.data, message: loaded.message, isLoading: loaded.address !== address }
+  return {
+    data: loaded.data,
+    message: loaded.message,
+    isLoading: loaded.address !== address,
+    reload: () => setReloads((count) => count + 1),
+  }
 }

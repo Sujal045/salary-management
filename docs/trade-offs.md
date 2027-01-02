@@ -151,3 +151,10 @@
 - **Cost:** HR sees the question only after pressing Save. Correcting a typing mistake is often a large change too, so it also
   has to be confirmed.
 - **Change it when:** ACME wants another limit, or a second person to approve large changes.
+
+## A planned raise is cancelled with one click
+
+- **Alternative:** ask "Are you sure?" first, or offer to undo it.
+- **Why:** the entry stays in the history with its amount, date and reason, and cancelling changes nobody's pay today.
+- **Cost:** after a wrong click, HR has to add the raise again.
+- **Change it when:** HR often cancels a raise by accident.
