@@ -2,6 +2,7 @@ import { ratesFrom } from '../shared/rates.ts'
 import type { CountryPay } from '../server/insight-service.ts'
 import { formatDate } from './format-date.ts'
 import { NotLoaded } from './Messages.tsx'
+import { PaidFarFromMedian } from './PaidFarFromMedian.tsx'
 import { PayByJobTitle } from './PayByJobTitle.tsx'
 import { PayRow, PayTable } from './PayTable.tsx'
 import { useApi } from './use-api.ts'
@@ -15,6 +16,7 @@ export function InsightsPage() {
       </p>
       <PayByCountry />
       <PayByJobTitle />
+      <PaidFarFromMedian />
     </>
   )
 }

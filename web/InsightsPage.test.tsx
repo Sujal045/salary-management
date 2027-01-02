@@ -22,7 +22,10 @@ async function rowsOf(table: string) {
 }
 
 test('pay by country shows the people, and the median before the average, in both currencies', async () => {
-  fakeApi({ 'GET /api/insights/countries': () => Response.json([japan]) })
+  fakeApi({
+    'GET /api/insights/countries': () => Response.json([japan]),
+    'GET /api/insights/far-from-median': () => Response.json([]),
+  })
   openPage('/insights')
 
   expect(await rowsOf('Pay by country')).toEqual([
@@ -44,6 +47,7 @@ test('after choosing a country, pay is shown by job title, and small groups are 
   const lawyers: JobTitlePay = { ...figures, jobTitle: 'Legal Counsel', people: 4, total: 26_000_000, tooSmallToCompare: true }
   fakeApi({
     'GET /api/insights/countries': () => Response.json([japan]),
+    'GET /api/insights/far-from-median': () => Response.json([]),
     'GET /api/insights/job-titles?country=Japan': () => Response.json([accountants, lawyers]),
   })
   openPage('/insights')
