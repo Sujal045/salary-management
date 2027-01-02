@@ -119,3 +119,11 @@
   the form.
 - **Cost:** HR has to go back to see the older entries.
 - **Change it when:** HR often needs the history while typing a new salary.
+
+## Insights are tables, without a chart
+
+- **Alternative:** a bar chart of the median in US dollars for each country, next to the table.
+- **Why:** there are only six countries, so a table shows every figure exactly and is still quick to read. It needs no chart
+  library.
+- **Cost:** differences between countries are not visible at a glance.
+- **Change it when:** there are many more countries, or HR wants to present the figures.
