@@ -33,7 +33,7 @@ function SalaryForm({ employee }: { employee: EmployeeDetails }) {
   const { formProps, problemOf, message, isSaving } = useForm<SavedSalary>(
     'POST',
     `/api/employees/${employee.id}/salaries`,
-    (saved) => navigate(`/employees/${employee.id}`, { state: { notice: noticeOf(saved) } }),
+    (saved) => navigate(`/employees/${employee.id}`, { replace: true, state: { notice: noticeOf(saved) } }),
   )
 
   return (

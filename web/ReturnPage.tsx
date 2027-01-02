@@ -30,7 +30,7 @@ export function ReturnPage() {
 function ReturnForm({ employee }: { employee: EmployeeDetails }) {
   const navigate = useNavigate()
   const { formProps, problemOf, message, isSaving } = useForm('POST', `/api/employees/${employee.id}/return`, () =>
-    navigate(`/employees/${employee.id}`, { state: { notice: 'The return is saved.' } }),
+    navigate(`/employees/${employee.id}`, { replace: true, state: { notice: 'The return is saved.' } }),
   )
 
   return (

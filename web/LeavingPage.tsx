@@ -28,7 +28,7 @@ function LeavingForm({ employee }: { employee: EmployeeDetails }) {
   const { formProps, problemOf, message, isSaving } = useForm<SavedLeaving>(
     'PUT',
     `/api/employees/${employee.id}/leaving-date`,
-    (saved) => navigate(`/employees/${employee.id}`, { state: { notice: noticeOf(saved) } }),
+    (saved) => navigate(`/employees/${employee.id}`, { replace: true, state: { notice: noticeOf(saved) } }),
   )
 
   return (
@@ -57,7 +57,7 @@ function RemoveLastDay({ employee }: { employee: EmployeeDetails }) {
   const { formProps, problemOf, message, isSaving } = useForm(
     'DELETE',
     `/api/employees/${employee.id}/leaving-date`,
-    () => navigate(`/employees/${employee.id}`, { state: { notice } }),
+    () => navigate(`/employees/${employee.id}`, { replace: true, state: { notice } }),
   )
 
   return (

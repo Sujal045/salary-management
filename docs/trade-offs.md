@@ -166,3 +166,12 @@
   that the built page, the API and the database work together. It starts the app on PGlite, so it can't change the live data.
 - **Cost:** a mistake that only shows in a browser, on a page outside this journey, is not caught. The test needs Chrome.
 - **Change it when:** such a mistake reaches HR. That page then gets its own journey.
+
+## Back returns to the page HR came from
+
+- **Alternative:** a link to the page above, such as "All employees".
+- **Why:** HR often searches, opens someone and wants the same results again. From Insights, it goes back to Insights.
+- **Cost:** after saving a change, the first press shows the same employee, and the second one leaves their page. To see that a
+  page was opened from a shared link, it reads a number that React Router keeps in the browser's history, which its
+  documentation does not promise. Our test fails if that changes.
+- **Change it when:** the app gets more levels of pages, where HR needs to see where they are.

@@ -1,4 +1,5 @@
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
+import { PageWithBackButton } from './BackButton.tsx'
 import { ChangeSalaryPage } from './ChangeSalaryPage.tsx'
 import { EditEmployeePage } from './EditEmployeePage.tsx'
 import { EmployeeListPage } from './EmployeeListPage.tsx'
@@ -29,12 +30,14 @@ export function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/employees" replace />} />
           <Route path="/employees" element={<EmployeeListPage />} />
-          <Route path="/employees/new" element={<NewEmployeePage />} />
-          <Route path="/employees/:id" element={<EmployeePage />} />
-          <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
-          <Route path="/employees/:id/salary" element={<ChangeSalaryPage />} />
-          <Route path="/employees/:id/leaving" element={<LeavingPage />} />
-          <Route path="/employees/:id/return" element={<ReturnPage />} />
+          <Route element={<PageWithBackButton />}>
+            <Route path="/employees/new" element={<NewEmployeePage />} />
+            <Route path="/employees/:id" element={<EmployeePage />} />
+            <Route path="/employees/:id/edit" element={<EditEmployeePage />} />
+            <Route path="/employees/:id/salary" element={<ChangeSalaryPage />} />
+            <Route path="/employees/:id/leaving" element={<LeavingPage />} />
+            <Route path="/employees/:id/return" element={<ReturnPage />} />
+          </Route>
           <Route path="/insights" element={<InsightsPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>

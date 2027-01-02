@@ -14,7 +14,7 @@ export function EmployeeForm({ employee }: { employee?: EmployeeDetails }) {
   const { formProps, problemOf, message, isSaving } = useForm<{ id: number }>(
     employee ? 'PUT' : 'POST',
     employee ? `/api/employees/${employee.id}` : '/api/employees',
-    ({ id }) => navigate(`/employees/${id}`),
+    ({ id }) => navigate(`/employees/${id}`, { replace: true }),
   )
   const currency = countries[country]
 
