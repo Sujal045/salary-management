@@ -21,7 +21,7 @@ export function openPage(address: string) {
  * Answers the page's requests without a server. Each key is a request, such as "GET /api/employees". The types of the
  * answers come from the server, so a test can't use an answer that the real API would not give.
  */
-export function fakeApi(answers: Record<string, () => Response>) {
+export function fakeApi(answers: Record<string, () => Response | Promise<Response>>) {
   const fetch = vi.fn(async (address: string, options?: RequestInit) => {
     const request = `${options?.method ?? 'GET'} ${address}`
     if (!answers[request]) throw new Error(`The test has no answer for ${request}`)
