@@ -29,10 +29,21 @@ test('each country shows its people, median, average and total, in its own curre
 
   expect(status).toBe(200)
   // Halves are rounded up to a whole minor unit: the median is 250.5 and the average is 400.25.
-  expect(body).toEqual([
+  expect(body).toMatchObject([
     { country: 'India', currency: 'INR', people: 4, median: 251, average: 400, total: 1601 },
     { country: 'Japan', currency: 'JPY', people: 1, median: 7_000_000, average: 7_000_000, total: 7_000_000 },
   ])
+})
+
+test('each country also shows its figures in US dollars, with the date of the rates', async () => {
+  await addPerson(db, { country: 'India' }, 9_900_430)
+  await addPerson(db, { country: 'India' }, 9_900_430)
+  await addPerson(db, { country: 'India' }, 39_601_720)
+
+  const { body } = await get('/countries')
+
+  expect(body[0]).toMatchObject({ median: 9_900_430, average: 19_800_860, total: 59_402_580 })
+  expect(body[0].inDollars).toEqual({ median: 105_850, average: 211_700, total: 635_100, ratesFrom: '2026-12-31' })
 })
 
 test('the figures use the salary that counts today, not an old, planned or cancelled one', async () => {
