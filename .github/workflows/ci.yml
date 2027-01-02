@@ -17,6 +17,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+      # Needs the built page. Chrome is already on GitHub's machines.
+      - run: npm run test:browser
 
   deploy:
     needs: check
