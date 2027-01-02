@@ -57,7 +57,7 @@ test('after choosing a country, pay is shown by job title, and small groups are 
   expect(await rowsOf('Pay by job title')).toEqual([
     ['Job title', 'People', 'Median', 'Average', 'Yearly total'],
     ['Accountant', '12', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a078,000,000'],
-    ['Legal Counsel', '4 Small group', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a026,000,000'],
+    ['Legal Counsel Small group', '4', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a026,000,000'],
   ])
 })
 
