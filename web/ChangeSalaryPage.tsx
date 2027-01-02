@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router'
 import { countries } from '../shared/lists.ts'
 import { formatMoney } from '../shared/money.ts'
-import type { EmployeeDetails } from '../server/employee-service.ts'
+import type { EmployeeDetails, SavedSalary } from '../server/employee-service.ts'
 import { Button } from './components/ui/button.tsx'
 import { formatDate } from './format-date.ts'
 import { TextField } from './FormField.tsx'
@@ -30,8 +30,10 @@ export function ChangeSalaryPage() {
 
 function SalaryForm({ employee }: { employee: EmployeeDetails }) {
   const navigate = useNavigate()
-  const { formProps, problemOf, message, isSaving } = useForm('POST', `/api/employees/${employee.id}/salaries`, () =>
-    navigate(`/employees/${employee.id}`),
+  const { formProps, problemOf, message, isSaving } = useForm<SavedSalary>(
+    'POST',
+    `/api/employees/${employee.id}/salaries`,
+    (saved) => navigate(`/employees/${employee.id}`, { state: saved }),
   )
 
   return (

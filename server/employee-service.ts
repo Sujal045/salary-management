@@ -108,6 +108,8 @@ export async function changeSalary(db: Database, id: string, input: unknown, tod
   return { ok: true as const, value: { nextSalary: nextSalary ?? null } }
 }
 
+export type SavedSalary = Extract<Awaited<ReturnType<typeof changeSalary>>, { ok: true }>['value']
+
 /** When there are mistakes already, looks up the email too, so that HR sees every mistake at once. */
 async function addEmailProblem(
   db: Database,
