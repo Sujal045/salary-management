@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express'
+import type { Checked } from './check-input.ts'
 import type { Database } from './employee-repository.ts'
 import { changeDetails, changeSalary, createEmployee, findEmployees, getEmployee } from './employee-service.ts'
 import { recordLeaving, recordReturn, removeLeaving } from './leaving-service.ts'
@@ -22,36 +23,32 @@ export function employeeRoutes(db: Database, today: () => string) {
   })
 
   routes.put('/:id', async (request, response) => {
-    const checked = await changeDetails(db, request.params.id, request.body ?? {}, today())
-    if (checked) sendChecked(response, checked)
-    else sendNotFound(response)
+    sendFound(response, await changeDetails(db, request.params.id, request.body ?? {}, today()))
   })
 
   routes.post('/:id/salaries', async (request, response) => {
-    const checked = await changeSalary(db, request.params.id, request.body ?? {}, today())
-    if (checked) sendChecked(response.status(201), checked)
-    else sendNotFound(response)
+    sendFound(response.status(201), await changeSalary(db, request.params.id, request.body ?? {}, today()))
   })
 
   routes.put('/:id/leaving-date', async (request, response) => {
-    const checked = await recordLeaving(db, request.params.id, request.body ?? {}, today())
-    if (checked) sendChecked(response, checked)
-    else sendNotFound(response)
+    sendFound(response, await recordLeaving(db, request.params.id, request.body ?? {}, today()))
   })
 
   routes.delete('/:id/leaving-date', async (request, response) => {
-    const checked = await removeLeaving(db, request.params.id, today())
-    if (checked) sendChecked(response, checked)
-    else sendNotFound(response)
+    sendFound(response, await removeLeaving(db, request.params.id, today()))
   })
 
   routes.post('/:id/return', async (request, response) => {
-    const checked = await recordReturn(db, request.params.id, request.body ?? {}, today())
-    if (checked) sendChecked(response.status(201), checked)
-    else sendNotFound(response)
+    sendFound(response.status(201), await recordReturn(db, request.params.id, request.body ?? {}, today()))
   })
 
   return routes
+}
+
+/** Sends the answer, or a 404 when there is no such employee. */
+function sendFound<T>(response: Response, checked: Checked<T> | undefined) {
+  if (checked) sendChecked(response, checked)
+  else sendNotFound(response)
 }
 
 function sendNotFound(response: Response) {
