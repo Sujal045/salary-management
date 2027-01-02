@@ -57,3 +57,15 @@ test('a planned raise is cancelled from the history, and HR sees when that fails
   await waitFor(() => expect(screen.queryByRole('button', { name: /^Cancel raise/ })).toBeNull())
   expect(screen.queryAllByText('Cancelled')).toHaveLength(2)
 })
+
+test('the salary of someone who has left is their last one, not their current one', async () => {
+  const gone = { ...ashaDetails, leavingDate: '2026-06-30', hasLeft: true }
+  fakeApi({ 'GET /api/employees/7': () => Response.json(gone) })
+  openPage('/employees/7')
+
+  await screen.findByRole('cell', { name: 'Last' })
+  expect(screen.queryByText('Current')).toBeNull()
+
+  await userEvent.click(screen.getByRole('link', { name: 'Change salary' }))
+  await screen.findByText('Last salary: INR 60,000.00, from 1 Jun 2026')
+})
