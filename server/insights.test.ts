@@ -55,3 +55,25 @@ test('someone counts from the day they join through their last day', async () =>
 
   expect((await get('/countries')).body).toMatchObject([{ people: 2, total: 600 }])
 })
+
+test('pay by job title shows only the chosen country', async () => {
+  await addPerson(db, { country: 'Japan', jobTitle: 'Recruiter' }, 5_000_000)
+  await addPerson(db, { country: 'Japan', jobTitle: 'Accountant' }, 6_000_000)
+  await addPerson(db, { country: 'Japan', jobTitle: 'Accountant' }, 9_000_000)
+  await addPerson(db, { country: 'India', jobTitle: 'Accountant' }, 100)
+
+  const { status, body } = await get('/job-titles?country=Japan')
+
+  expect(status).toBe(200)
+  expect(body).toMatchObject([
+    { jobTitle: 'Accountant', currency: 'JPY', people: 2, median: 7_500_000, average: 7_500_000, total: 15_000_000 },
+    { jobTitle: 'Recruiter', currency: 'JPY', people: 1, median: 5_000_000, average: 5_000_000, total: 5_000_000 },
+  ])
+})
+
+test.each(['', '?country=Atlantis'])('pay by job title needs a country from the list: "%s"', async (query) => {
+  const { status, body } = await get(`/job-titles${query}`)
+
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([{ field: 'country', message: 'Choose a country from the list.' }])
+})
