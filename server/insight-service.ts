@@ -40,3 +40,5 @@ export async function findPayByJobTitle(db: Database, query: unknown, today: str
 export function findPaidFarFromMedian(db: Database, today: string) {
   return paidFarFromMedian(db, today, insightLimits)
 }
+
+export type FarFromMedian = Awaited<ReturnType<typeof findPaidFarFromMedian>>[number]

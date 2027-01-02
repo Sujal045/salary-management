@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { expect, test } from 'vitest'
+import { ashaDetails } from '../test/employee.ts'
 import { fakeApi, openPage } from '../test/page.tsx'
-import type { CountryPay, JobTitlePay } from '../server/insight-service.ts'
+import type { CountryPay, FarFromMedian, JobTitlePay } from '../server/insight-service.ts'
 
 const japan: CountryPay = {
   country: 'Japan',
@@ -54,4 +55,28 @@ test('after choosing a country, pay is shown by job title, and small groups are 
     ['Accountant', '12', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a078,000,000'],
     ['Legal Counsel', '4 Small group', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a026,000,000'],
   ])
+})
+
+test('people paid far from the median are listed, and each one can be opened', async () => {
+  const job = { country: 'India', jobTitle: 'Software Engineer', currency: 'INR', median: 10_000_000 }
+  const far: FarFromMedian[] = [
+    { ...job, id: 8, name: 'Ben Hall', amount: 16_230_000, percentFromMedian: 62.3 },
+    { ...job, id: 7, name: 'Asha Rao', amount: 5_500_000, percentFromMedian: -45 },
+  ]
+  fakeApi({
+    'GET /api/insights/countries': () => Response.json([japan]),
+    'GET /api/insights/far-from-median': () => Response.json(far),
+    'GET /api/employees/7': () => Response.json(ashaDetails),
+  })
+  openPage('/insights')
+
+  expect(await rowsOf('Paid far from the median')).toEqual([
+    ['Name', 'Country', 'Job title', 'Salary', 'Median', 'Difference'],
+    ['Ben Hall', 'India', 'Software Engineer', 'INR\u00a0162,300.00', 'INR\u00a0100,000.00', '62.3% above'],
+    ['Asha Rao', 'India', 'Software Engineer', 'INR\u00a055,000.00', 'INR\u00a0100,000.00', '45% below'],
+  ])
+  expect(screen.queryByText('2 people')).not.toBeNull()
+
+  await userEvent.click(screen.getByRole('link', { name: 'Asha Rao' }))
+  await screen.findByRole('heading', { name: 'Salary history' })
 })
