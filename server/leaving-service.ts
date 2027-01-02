@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { countries } from '../shared/lists.ts'
 import { checkInput, type Problem } from './check-input.ts'
-import { saveReturn, setLeavingDate, updateEmployee, type Database } from './employee-repository.ts'
+import { isEmailInUse, saveReturn, setLeavingDate, updateEmployee, type Database } from './employee-repository.ts'
 import { loadEmployee, saveUnlessEmailInUse } from './employee-service.ts'
 import { amountSchema } from './salary-change.ts'
 
@@ -61,9 +61,14 @@ export async function recordReturn(db: Database, id: string, input: unknown, tod
 
   const currency = countries[employee.country]
   const checked = checkInput(returnSchema(currency, employee.leavingDate, today), input)
-  if (!checked.ok) return checked
+  if (!checked.ok) {
+    const isInUse = await isEmailInUse(db, employee.email, employee.id)
+    return { ok: false as const, problems: isInUse ? [...checked.problems, emailInUseAgain] : checked.problems }
+  }
 
   const { returnDate, amount } = checked.value
-  await saveReturn(db, employee.id, { amount, currency, effectiveDate: returnDate, reason: 'Came back' })
-  return { ok: true as const, value: { id: employee.id } }
+  return saveUnlessEmailInUse(async () => {
+    await saveReturn(db, employee.id, { amount, currency, effectiveDate: returnDate, reason: 'Came back' })
+    return { id: employee.id }
+  }, emailInUseAgain)
 }
