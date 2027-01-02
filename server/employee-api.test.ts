@@ -253,6 +253,31 @@ test('every mistake in a salary change is reported, and nothing is saved', async
   expect(await db.$count(salaries)).toBe(1)
 })
 
+// On 1 April the salary is 50,000. The raise in June is not the one that a change in April replaces.
+test.each([
+  ['60000.01', 'The new salary, INR\u00a060,000.01, is 20% more than the INR\u00a050,000.00 it replaces.'],
+  ['39000', 'The new salary, INR\u00a039,000.00, is 22% less than the INR\u00a050,000.00 it replaces.'],
+  ['500000', 'The new salary, INR\u00a0500,000.00, is 900% more than the INR\u00a050,000.00 it replaces.'],
+])('a change to %s is more than 20%, so it is saved only once HR confirms it', async (amount, message) => {
+  const id = await addPerson(db)
+  await db.insert(salaries).values({
+    employeeId: id,
+    amount: 20_000_000,
+    currency: 'INR',
+    effectiveDate: '2026-06-01',
+    reason: 'Raise',
+  })
+  const save = (change: object) => api().post(`/api/employees/${id}/salaries`).send(change)
+
+  const { status, body } = await save({ ...raise, amount })
+  expect(status).toBe(400)
+  expect(body.problems).toEqual([{ field: 'confirmed', message: `${message} Correct it, or confirm it.` }])
+  expect(await db.$count(salaries)).toBe(2)
+
+  expect((await save({ ...raise, amount, confirmed: 'yes' })).status).toBe(201)
+  expect(await db.$count(salaries)).toBe(3)
+})
+
 test('the salary of an unknown employee cannot be changed', async () => {
   const { status, body } = await api().post('/api/employees/999/salaries').send(raise)
 
