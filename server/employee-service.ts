@@ -99,7 +99,7 @@ export async function changeSalary(db: Database, id: string, input: unknown, tod
   if (!employee) return undefined
 
   const currency = countries[employee.country]
-  const checked = checkSalaryChange(input, { currency, joinedOn: employee.joinedOn })
+  const checked = checkSalaryChange(input, { ...employee, currency })
   if (!checked.ok) return checked
 
   const change = checked.value

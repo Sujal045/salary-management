@@ -3,7 +3,7 @@ import { parseAmount } from '../shared/money.ts'
 import { checkInput, line } from './check-input.ts'
 
 // Dates are text such as "2026-04-01", so comparing them as text puts them in the right order.
-type Employee = { currency: string; joinedOn: string }
+type Employee = { currency: string; joinedOn: string; leavingDate?: string | null }
 
 // In minor units: 10 billion dollars, or 1 trillion yen. It only stops nonsense, because one limit has to fit
 // currencies where a normal salary is in the hundreds of millions.
@@ -33,6 +33,10 @@ function salaryChangeSchema(employee: Employee) {
       .refine(
         (date) => date >= employee.joinedOn,
         `This employee joined on ${employee.joinedOn}. Enter that date or a later one.`,
+      )
+      .refine(
+        (date) => !employee.leavingDate || date <= employee.leavingDate,
+        `The last day of this employee is ${employee.leavingDate}. Enter that date or an earlier one.`,
       ),
     reason: line('Enter a reason.').min(1, 'Enter a reason.'),
   })
