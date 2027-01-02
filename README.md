@@ -68,7 +68,7 @@ npm run dev:web
 | `POST /api/employees/:id/salaries` | Changes the salary from a date, and gives the next raise that still applies. A change of more than 20% needs `"confirmed": "yes"` |
 | `PUT /api/employees/:id/leaving-date` | Records the last day at work, and gives the raises it cancels |
 | `DELETE /api/employees/:id/leaving-date` | Removes a last day recorded by mistake. Cancelled raises stay cancelled |
-| `POST /api/employees/:id/return` | Records that someone came back, with a new salary from that day |
+| `POST /api/employees/:id/return` | Records that someone came back, with a new salary from that day. A large change is confirmed in the same way |
 | `GET /api/insights/countries` | People, median, average and yearly total for each country, in its own currency and in US dollars |
 | `GET /api/insights/job-titles?country=Japan` | The same figures for each job title in one country. Groups of fewer than 5 are marked |
 | `GET /api/insights/far-from-median` | People paid more than 40% from the median of their job title and country |
