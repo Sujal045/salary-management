@@ -29,6 +29,8 @@ export async function findEmployees(db: Database, query: unknown, today: string)
   return { ok: true, value: await listEmployees(db, today, filters, part) }
 }
 
+type SalaryStatus = 'planned' | 'current' | 'past' | 'corrected' | 'cancelled'
+
 /** One employee with their salary history, or undefined when there is no such employee. */
 export async function getEmployee(db: Database, id: string, today: string) {
   const employee = await loadEmployee(db, id, today)
@@ -38,7 +40,7 @@ export async function getEmployee(db: Database, id: string, today: string) {
   const entries = await listSalaries(db, employee.id)
 
   /** What an entry means today. The newest entries come first. */
-  function statusOf(entry: (typeof entries)[number]) {
+  function statusOf(entry: (typeof entries)[number]): SalaryStatus {
     if (entry.cancelled) return 'cancelled'
     const counting = entries.find((other) => other.effectiveDate === entry.effectiveDate && !other.cancelled)
     if (counting !== entry) return 'corrected'
