@@ -50,3 +50,18 @@ test('the last day can be the joining date, but not before it', async () => {
   ])
   expect((await saveLastDay('2026-01-15')).status).toBe(200)
 })
+
+test('a wrong last day can be changed or removed, and the raises it cancelled stay cancelled', async () => {
+  const id = await addPerson(db)
+  await addRaise(id, '2026-06-01', 6_000_000)
+  const address = `/api/employees/${id}/leaving-date`
+  await api().put(address).send({ leavingDate: '2026-05-31' })
+
+  await api().put(address).send({ leavingDate: '2026-06-15' })
+  expect((await api().get(`/api/employees/${id}`)).body).toMatchObject({ leavingDate: '2026-06-15', hasLeft: true })
+
+  expect((await api().delete(address)).status).toBe(200)
+  const { body } = await api().get(`/api/employees/${id}`)
+  expect(body).toMatchObject({ leavingDate: null, hasLeft: false, currentSalary: { amount: 5_000_000 } })
+  expect(body.salaries[0]).toMatchObject({ amount: 6_000_000, status: 'cancelled' })
+})
