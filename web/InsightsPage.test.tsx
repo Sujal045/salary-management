@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import { fakeApi, openPage } from '../test/page.tsx'
-import type { CountryPay } from '../server/insight-service.ts'
+import type { CountryPay, JobTitlePay } from '../server/insight-service.ts'
 
 const japan: CountryPay = {
   country: 'Japan',
@@ -34,4 +35,23 @@ test('pay by country shows the people, and the median before the average, in bot
     ],
   ])
   expect(screen.queryByText(/exchange rates of 31 Dec 2026/)).not.toBeNull()
+})
+
+test('after choosing a country, pay is shown by job title, and small groups are marked', async () => {
+  const figures = { currency: 'JPY', median: 6_000_000, average: 6_500_000 }
+  const accountants: JobTitlePay = { ...figures, jobTitle: 'Accountant', people: 12, total: 78_000_000, tooSmallToCompare: false }
+  const lawyers: JobTitlePay = { ...figures, jobTitle: 'Legal Counsel', people: 4, total: 26_000_000, tooSmallToCompare: true }
+  fakeApi({
+    'GET /api/insights/countries': () => Response.json([japan]),
+    'GET /api/insights/job-titles?country=Japan': () => Response.json([accountants, lawyers]),
+  })
+  openPage('/insights')
+
+  await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Country' }), 'Japan')
+
+  expect(await rowsOf('Pay by job title')).toEqual([
+    ['Job title', 'People', 'Median', 'Average', 'Yearly total'],
+    ['Accountant', '12', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a078,000,000'],
+    ['Legal Counsel', '4 Small group', 'JPY\u00a06,000,000', 'JPY\u00a06,500,000', 'JPY\u00a026,000,000'],
+  ])
 })

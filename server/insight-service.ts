@@ -22,7 +22,7 @@ export async function findPayByCountry(db: Database, today: string) {
 
 export type CountryPay = Awaited<ReturnType<typeof findPayByCountry>>[number]
 
-type JobTitlePay = Awaited<ReturnType<typeof payByJobTitle>>[number] & { tooSmallToCompare: boolean }
+export type JobTitlePay = Awaited<ReturnType<typeof payByJobTitle>>[number] & { tooSmallToCompare: boolean }
 
 /** Pay for each job title in one country. Across countries the amounts would be in different currencies. */
 export async function findPayByJobTitle(db: Database, query: unknown, today: string): Promise<Checked<JobTitlePay[]>> {
