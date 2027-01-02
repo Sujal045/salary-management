@@ -61,3 +61,13 @@ Moments where the author changed a suggestion, made a real choice, or something 
 > - **I decided:** Enforce proper TDD by ensuring the test genuinely fails before implementation, with one commit for the failing test and another for the fix, without unnecessary verification commits.
 > - **Checked by:** taking the rule out again. The test still passed, so it was changed until it failed without the rule.
 >   The two test commits were then combined into one
+
+## API
+
+> **A test that did not reach the code it was for**
+> - **Asked:** one clear mistake beside the email when two people save the same one at the same moment
+> - **AI gave:** a check before saving, plus a second safeguard for that moment. The test passed without the safeguard, because
+>   its two requests never really overlapped
+> - **I decided:** Rely on the database's unique constraint to prevent duplicate emails, avoiding race conditions and unnecessary pre-save checks.
+> - **Checked by:** removing the safeguard before the commit. The check before saving was then dropped when nothing else is
+>   wrong, so the database alone decides, and the test fails without that rule
