@@ -46,3 +46,12 @@ test('the figures use the salary that counts today, not an old, planned or cance
 
   expect((await get('/countries')).body).toMatchObject([{ people: 1, median: 200, total: 200 }])
 })
+
+test('someone counts from the day they join through their last day', async () => {
+  await addPerson(db, { leavingDate: '2026-06-30' }, 100)
+  await addPerson(db, { leavingDate: '2026-07-01' }, 200)
+  await addPerson(db, { joinedOn: '2026-07-01' }, 400)
+  await addPerson(db, { joinedOn: '2026-07-02' }, 800)
+
+  expect((await get('/countries')).body).toMatchObject([{ people: 2, total: 600 }])
+})
