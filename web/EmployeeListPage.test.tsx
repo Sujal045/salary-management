@@ -62,3 +62,42 @@ test('the next and previous pages can be opened', async () => {
   await rowOf('Asha Rao')
   expect(screen.queryByRole('link', { name: 'Previous' })).toBeNull()
 })
+
+const searchBox = () => screen.getByRole<HTMLInputElement>('searchbox', { name: 'Name or email' })
+const choice = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name })
+
+test('a search and a filter work together, and start again at the first page', async () => {
+  fakeApi({
+    'GET /api/employees?page=2': answer({ employees: [ben], total: 26 }),
+    'GET /api/employees?search=rao': answer({ employees: [asha, cara], total: 2 }),
+    'GET /api/employees?search=rao&jobTitle=Software+Engineer': answer({ employees: [asha], total: 1 }),
+  })
+  openPage('/employees?page=2')
+  await rowOf('Ben Hall')
+
+  await userEvent.type(searchBox(), 'rao{Enter}')
+  await rowOf('Cara Diaz')
+  expect(screen.queryByText('Page 1 of 1')).not.toBeNull()
+
+  await userEvent.selectOptions(choice('Job title'), 'Software Engineer')
+  await screen.findByText('1 employee')
+  await rowOf('Asha Rao')
+})
+
+test('the search form always shows the search in the address', async () => {
+  fakeApi({
+    'GET /api/employees?search=rao&country=India&department=Engineering': answer({ employees: [asha], total: 1 }),
+    'GET /api/employees': answer({ employees: [asha, ben], total: 2 }),
+  })
+  openPage('/employees?search=rao&country=India&department=Engineering')
+  await rowOf('Asha Rao')
+
+  expect(searchBox().value).toBe('rao')
+  expect(choice('Country').value).toBe('India')
+  expect(choice('Department').value).toBe('Engineering')
+
+  await userEvent.click(screen.getByRole('link', { name: 'Employee Salary Management' }))
+  await rowOf('Ben Hall')
+  expect(searchBox().value).toBe('')
+  expect(choice('Country').value).toBe('')
+})
