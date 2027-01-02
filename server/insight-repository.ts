@@ -1,9 +1,9 @@
-import { count, eq, sql } from 'drizzle-orm'
+import { count, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import type { Database } from './employee-repository.ts'
 import { currentSalaries } from './salary-repository.ts'
 import { employees } from './schema.ts'
 
-/** Everyone the figures are about, with the salary that counts today. */
+/** Everyone the figures are about, with the salary that counts today. Nobody has one before they join. */
 function paidPeople(db: Database, today: string) {
   const current = currentSalaries(db, today)
   return db
@@ -14,6 +14,7 @@ function paidPeople(db: Database, today: string) {
     })
     .from(employees)
     .innerJoin(current, eq(current.employeeId, employees.id))
+    .where(or(isNull(employees.leavingDate), gte(employees.leavingDate, today)))
     .as('paid_people')
 }
 
