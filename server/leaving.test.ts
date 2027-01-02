@@ -97,13 +97,13 @@ test('a salary can start on the last day, but not after it', async () => {
 test('someone who comes back keeps their history, and gets a new salary from the return date', async () => {
   const id = await addPerson(db, { leavingDate: '2026-03-31' })
 
-  const { status } = await api().post(`/api/employees/${id}/return`).send({ returnDate: '2026-07-01', amount: '65000' })
+  const { status } = await api().post(`/api/employees/${id}/return`).send({ returnDate: '2026-07-01', amount: '60000' })
 
   expect(status).toBe(201)
   const { body } = await api().get(`/api/employees/${id}`)
   expect(body).toMatchObject({ leavingDate: null, hasLeft: false, joinedOn: '2026-01-01' })
   expect(body.salaries).toMatchObject([
-    { effectiveDate: '2026-07-01', amount: 6_500_000, currency: 'INR', reason: 'Came back', status: 'current' },
+    { effectiveDate: '2026-07-01', amount: 6_000_000, currency: 'INR', reason: 'Came back', status: 'current' },
     { effectiveDate: '2026-01-01', amount: 5_000_000, reason: 'Starting salary', status: 'past' },
   ])
 })
@@ -119,6 +119,20 @@ test.each([
 
   expect(status).toBe(400)
   expect(body.problems).toEqual([{ field: 'returnDate', message }])
+})
+
+test('a new salary that is far from the last one has to be confirmed before a return is saved', async () => {
+  const id = await addPerson(db, { leavingDate: '2026-03-31' })
+  const comeBack = (more: object) =>
+    api().post(`/api/employees/${id}/return`).send({ returnDate: '2026-07-01', amount: '500000', ...more })
+
+  const { status, body } = await comeBack({})
+  expect(status).toBe(400)
+  expect(body.problems).toMatchObject([{ field: 'confirmed', message: expect.stringContaining('900% more') }])
+  expect((await api().get(`/api/employees/${id}`)).body).toMatchObject({ hasLeft: true, salaries: [{ amount: 5_000_000 }] })
+
+  expect((await comeBack({ confirmed: 'yes' })).status).toBe(201)
+  expect((await api().get(`/api/employees/${id}`)).body).toMatchObject({ hasLeft: false })
 })
 
 test('a return is not saved while a current employee uses the same email', async () => {
