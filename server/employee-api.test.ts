@@ -41,6 +41,27 @@ test('one employee is shown with every salary entry, the newest first', async ()
   ])
 })
 
+test('each salary entry says what it means today', async () => {
+  const employeeId = await addPerson(db)
+  const entry = { employeeId, currency: 'INR', reason: 'Raise', amount: 6_000_000 }
+  await db.insert(salaries).values([
+    { ...entry, effectiveDate: '2026-12-01' },
+    { ...entry, effectiveDate: '2026-12-01' },
+    { ...entry, effectiveDate: '2026-09-01', cancelled: true },
+    { ...entry, effectiveDate: '2026-07-01' },
+  ])
+
+  const { body } = await api().get(`/api/employees/${employeeId}`)
+
+  expect(body.salaries.map((salary: { status: string }) => salary.status)).toEqual([
+    'planned',
+    'corrected',
+    'cancelled',
+    'current',
+    'past',
+  ])
+})
+
 test.each(['999', 'abc', '99999999999'])('there is no employee "%s"', async (id) => {
   const { status, body } = await api().get(`/api/employees/${id}`)
 
