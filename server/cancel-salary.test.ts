@@ -38,3 +38,24 @@ test('a planned raise is cancelled together with the entry it corrected, and bot
     { amount: 5_000_000, status: 'current' },
   ])
 })
+
+test('only a raise that is still planned can be cancelled, and not a starting salary', async () => {
+  const id = await addPerson(db, { joinedOn: '2026-08-01' }) // joins next month
+  await addRaise(id, '2026-12-01', 6_000_000)
+  const working = await addPerson(db)
+  const [raise, startingSalary] = await historyOf(id)
+  const [current] = await historyOf(working)
+  const problems = [{ field: 'salary', message: 'Only a planned raise can be cancelled, not a starting salary.' }]
+
+  expect([raise, startingSalary, current].map((salary) => salary.canCancel)).toEqual([true, false, false])
+  for (const [employeeId, salaryId] of [
+    [id, startingSalary.id],
+    [working, current.id],
+    [working, raise.id], // of someone else
+  ]) {
+    const { status, body } = await cancel(employeeId, salaryId)
+    expect(status).toBe(400)
+    expect(body.problems).toEqual(problems)
+  }
+  expect((await historyOf(id)).map((salary: { status: string }) => salary.status)).toEqual(['planned', 'planned'])
+})
