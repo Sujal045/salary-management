@@ -38,3 +38,23 @@ test('the return of someone who left is recorded with a new salary, after correc
   const sent = fetch.mock.calls.filter(([, options]) => options?.method === 'POST')[1][1]!
   expect(JSON.parse(String(sent.body))).toEqual({ returnDate: '2026-07-01', amount: '65000' })
 })
+
+test('a large change in salary is confirmed before a return is saved', async () => {
+  const question = 'The new salary is 900% more than the salary it replaces.'
+  const problems = [{ field: 'confirmed', message: question }]
+  const answers = [Response.json({ message: 'Wrong', problems }, { status: 400 }), Response.json({ id: 7 }, { status: 201 })]
+  const fetch = fakeApi({
+    'GET /api/employees/7': () => Response.json({ ...ashaDetails, leavingDate: '2026-06-30', hasLeft: true }),
+    'POST /api/employees/7/return': () => answers.shift()!,
+  })
+  openPage('/employees/7/return')
+  await userEvent.type(await screen.findByLabelText('New salary'), '600000')
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect((await screen.findByRole('alert')).textContent).toBe(question)
+  await userEvent.click(screen.getByRole('button', { name: 'Save anyway' }))
+
+  await screen.findByText('The return is saved.')
+  const sent = fetch.mock.calls.filter(([, options]) => options?.method === 'POST')[1][1]!
+  expect(JSON.parse(String(sent.body))).toMatchObject({ amount: '600000', confirmed: 'yes' })
+})
