@@ -127,3 +127,10 @@
   library.
 - **Cost:** differences between countries are not visible at a glance.
 - **Change it when:** there are many more countries, or HR wants to present the figures.
+
+## A wrong last day can be changed or removed
+
+- **Alternative:** HR can only record that the person came back.
+- **Why:** a wrong date is an easy mistake. Recording a return instead would add a salary change that never happened.
+- **Cost:** the raises it cancelled stay cancelled, so HR adds them again. The app does not keep who cancelled them or why.
+- **Change it when:** HR often has to add raises again.

@@ -1,7 +1,7 @@
 import { Router, type Response } from 'express'
 import type { Database } from './employee-repository.ts'
 import { changeDetails, changeSalary, createEmployee, findEmployees, getEmployee } from './employee-service.ts'
-import { recordLeaving } from './leaving-service.ts'
+import { recordLeaving, removeLeaving } from './leaving-service.ts'
 import { sendChecked } from './send-checked.ts'
 
 export function employeeRoutes(db: Database, today: () => string) {
@@ -35,6 +35,12 @@ export function employeeRoutes(db: Database, today: () => string) {
 
   routes.put('/:id/leaving-date', async (request, response) => {
     const checked = await recordLeaving(db, request.params.id, request.body ?? {}, today())
+    if (checked) sendChecked(response, checked)
+    else sendNotFound(response)
+  })
+
+  routes.delete('/:id/leaving-date', async (request, response) => {
+    const checked = await removeLeaving(db, request.params.id, today())
     if (checked) sendChecked(response, checked)
     else sendNotFound(response)
   })

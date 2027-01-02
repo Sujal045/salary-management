@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { checkInput } from './check-input.ts'
-import { setLeavingDate, type Database } from './employee-repository.ts'
+import { setLeavingDate, updateEmployee, type Database } from './employee-repository.ts'
 import { loadEmployee } from './employee-service.ts'
 
 function lastDaySchema(joinedOn: string) {
@@ -21,4 +21,13 @@ export async function recordLeaving(db: Database, id: string, input: unknown, to
 
   const cancelledSalaries = await setLeavingDate(db, employee.id, checked.value.leavingDate)
   return { ok: true as const, value: { cancelledSalaries } }
+}
+
+/** Removes a last day that was recorded by mistake. The raises it cancelled stay cancelled. */
+export async function removeLeaving(db: Database, id: string, today: string) {
+  const employee = await loadEmployee(db, id, today)
+  if (!employee) return undefined
+
+  await updateEmployee(db, employee.id, { leavingDate: null })
+  return { ok: true as const, value: { id: employee.id } }
 }
