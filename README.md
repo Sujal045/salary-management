@@ -84,3 +84,11 @@ npm test
 npm run typecheck
 npm run lint
 ```
+
+One test follows HR through the whole app in a real browser. It needs Google Chrome and the built page, and uses its own
+database:
+
+```bash
+npm run build
+npm run test:browser
+```

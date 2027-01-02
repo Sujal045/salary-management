@@ -158,3 +158,11 @@
 - **Why:** the entry stays in the history with its amount, date and reason, and cancelling changes nobody's pay today.
 - **Cost:** after a wrong click, HR has to add the raise again.
 - **Change it when:** HR often cancels a raise by accident.
+
+## One journey runs in a real browser
+
+- **Alternative:** a browser test for every page.
+- **Why:** the other tests already cover the rules and each page, with a made-up server or without the page. Only this one shows
+  that the built page, the API and the database work together. It starts the app on PGlite, so it can't change the live data.
+- **Cost:** a mistake that only shows in a browser, on a page outside this journey, is not caught. The test needs Chrome.
+- **Change it when:** such a mistake reaches HR. That page then gets its own journey.
